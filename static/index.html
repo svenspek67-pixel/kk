@@ -602,7 +602,9 @@ function actionsHTML(){
       ${!mode().coop && at.coins >= 1 ? `<button class="ghost" onclick="ask('1 muntje inleveren om dit nummer over te slaan?', () => act('skip'))">⏭ Nummer overslaan (1 🪙)</button>` : ''}
       ${!mode().coop && at.coins >= S.buyCost ? `<button class="coin" onclick="ask('${S.buyCost} muntjes inleveren en deze kaart zeker krijgen?', () => act('buy'))">🪙 Kaart kopen (${S.buyCost} muntjes)</button>` : ''}
       ${!myTeamActive ? '<div class="small muted" style="text-align:center">(Dit team heeft geen spelers, dus jij als host speelt voor ze.)</div>' : ''}</div>`;
-    return `<div class="actions"><div style="text-align:center"><b style="color:${at.color}">${esc(at.name)}</b> denkt na… 🤔<div class="small muted">Luister mee en bedenk of je bezwaar wilt maken!</div></div></div>`;
+    const mine2 = S.me.team !== null ? S.teams[S.me.team] : null;
+    return `<div class="actions"><div style="text-align:center"><b style="color:${at.color}">${esc(at.name)}</b> is aan de beurt en kiest een plek… 🤔
+      <div class="small muted" style="margin-top:4px">${mine2 ? `Jij zit in <b style="color:${mine2.color}">${esc(mine2.name)}</b>. Wacht tot jullie aan de beurt zijn. Luister wel mee: daarna kun je <b>bezwaar</b> maken!` : 'Kies hierboven eerst je team.'}</div></div></div>`;
   }
   if (S.phase === 'challenge'){
     let mid = '';
@@ -650,7 +652,8 @@ function gameHTML(){
     <div class="top">${scoreboard()}<span class="grow"></span><span class="tag">Room ${esc(S.code)}</span></div>
     ${joinTeam}
     <div class="banner" style="--tc:${at.color}"><div class="who">${esc(at.name)} is aan de beurt</div>
-      ${S.me.team === S.turn ? '<div class="tag" style="margin-top:6px">🎯 Jullie zijn aan de beurt!</div>' : ''}</div>
+      ${S.me.team === S.turn ? '<div class="tag" style="margin-top:6px">🎯 Jullie zijn aan de beurt! Tik op een + in jullie tijdlijn</div>'
+        : S.me.team !== null ? `<div class="tag" style="margin-top:6px">⏳ Wacht op je beurt · jij zit in <b style="color:${S.teams[S.me.team].color}">&nbsp;${esc(S.teams[S.me.team].name)}</b></div>` : ''}</div>
     <div class="stage">
       <div class="panel">${mysteryHTML()}</div>
       <div class="col" style="gap:14px">
