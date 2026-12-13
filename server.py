@@ -15,6 +15,9 @@ import socket
 import string
 import threading
 import time
+import unicodedata
+import urllib.parse
+from difflib import SequenceMatcher
 import urllib.request
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -126,6 +129,98 @@ def fetch_track(tid):
         "preview": (e.get("audioPreview") or {}).get("url"),
         "cover": cover,
     }
+
+
+# ---- reserve-fragmenten (Deezer / iTunes) voor nummers zonder Spotify-preview ----
+
+def _n(text):
+    t = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", " ", t).strip()
+
+
+def _clean_title(t):
+    t = re.sub(r"\(.*?\)|\[.*?\]", "", t or "")
+    return re.split(r"\s+-\s+", t)[0].strip()
+
+
+def _same_song(title, artist, r_title, r_artist):
+    a, ra = _n((artist or "").split(",")[0]), _n(r_artist)
+    if not a or not ra or not (a in ra or ra in a):
+        return False
+    ct, rt = _n(_clean_title(title)), _n(_clean_title(r_title))
+    return bool(ct and rt) and (ct == rt or ct in rt or rt in ct or SequenceMatcher(None, ct, rt).ratio() > 0.75)
+
+
+def find_alt_preview(title, artist):
+    q = "%s %s" % ((artist or "").split(",")[0], _clean_title(title))
+    try:
+        d = json.loads(http_get("https://api.deezer.com/search?q=" + urllib.parse.quote(q) + "&limit=10"))
+        for r in d.get("data") or []:
+            if r.get("preview") and _same_song(title, artist, r.get("title", ""), (r.get("artist") or {}).get("name", "")):
+                return "/api/deezer/%d" % r["id"]          # verse link wordt bij afspelen opgehaald
+    except Exception:
+        pass
+    try:
+        d = json.loads(http_get("https://itunes.apple.com/search?" + urllib.parse.urlencode(
+            {"term": q, "entity": "song", "limit": 10})))
+        for r in d.get("results") or []:
+            if r.get("previewUrl") and _same_song(title, artist, r.get("trackName", ""), r.get("artistName", "")):
+                return r["previewUrl"]
+    except Exception:
+        pass
+    yt = find_youtube_id(title, artist)
+    return "yt:" + yt if yt else None
+
+
+def find_youtube_id(title, artist):
+    """Laatste reserve: zoek het nummer op YouTube (zonder API-sleutel)."""
+    try:
+        q = "%s %s audio" % ((artist or "").split(",")[0], _clean_title(title))
+        req = urllib.request.Request(
+            "https://www.youtube.com/results?sp=EgIQAQ%253D%253D&search_query=" + urllib.parse.quote(q),
+            headers={"User-Agent": UA, "Accept-Language": "en", "Cookie": "CONSENT=YES+1"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            html = r.read().decode("utf-8", "replace")
+        m = re.search(r"var ytInitialData = (\{.*?\});</script>", html, re.S)
+        if not m:
+            return None
+        data = json.loads(m.group(1))
+        sections = data["contents"]["twoColumnSearchResultsRenderer"]["primaryContents"]["sectionListRenderer"]["contents"]
+        want = _n(_clean_title(title))
+        first = None
+        for sec in sections:
+            for it in (sec.get("itemSectionRenderer") or {}).get("contents", []):
+                v = it.get("videoRenderer")
+                if not v:
+                    continue
+                vt = _n("".join(r.get("text", "") for r in v.get("title", {}).get("runs", [])))
+                length = (v.get("lengthText") or {}).get("simpleText", "")
+                parts = [int(x) for x in length.split(":") if x.isdigit()]
+                secs = sum(p * 60 ** i for i, p in enumerate(reversed(parts)))
+                if not secs or secs > 12 * 60:
+                    continue
+                if "live" in vt.split() and "live" not in want.split():
+                    continue
+                first = first or v["videoId"]
+                if want and want in vt:
+                    return v["videoId"]
+        return first
+    except Exception:
+        return None
+
+
+_deezer_cache = {}
+
+
+def deezer_preview_url(track_id):
+    hit = _deezer_cache.get(track_id)
+    if hit and hit[1] > time.time():
+        return hit[0]
+    d = json.loads(http_get("https://api.deezer.com/track/%d" % track_id))
+    url = d.get("preview")
+    if url:
+        _deezer_cache[track_id] = (url, time.time() + 600)
+    return url
 
 
 def ids_from_collection(kind, sid):
@@ -362,6 +457,21 @@ class Room:
                 del self.players[pid]
             return
 
+        if t == "rename_team":
+            # host mag elk team hernoemen, spelers alleen hun eigen team
+            i = int(a.get("team", -1))
+            name = re.sub(r"\s+", " ", (a.get("name") or "")).strip()[:24]
+            if not 0 <= i < len(self.teams):
+                raise GameError("Onbekend team")
+            if not (is_host or me_team == i):
+                raise GameError("Je kunt alleen de naam van je eigen team aanpassen")
+            if not name:
+                raise GameError("Vul een teamnaam in")
+            if any(k != i and tm["name"].lower() == name.lower() for k, tm in enumerate(self.teams)):
+                raise GameError("Die naam heeft een ander team al")
+            self.teams[i]["name"] = name
+            return
+
         # ---------- lobby (host) ----------
         if self.phase == "lobby":
             if not is_host:
@@ -382,12 +492,6 @@ class Room:
                 if len(self.teams) != self.settings["teams"]:
                     self.make_teams(self.settings["teams"])
                 return
-            if t == "rename_team":
-                i = int(a.get("team", -1))
-                name = (a.get("name") or "").strip()[:24]
-                if 0 <= i < len(self.teams) and name:
-                    self.teams[i]["name"] = name
-                return
             if t == "import":
                 if self.imports["busy"]:
                     raise GameError("Er loopt al een import")
@@ -405,6 +509,13 @@ class Room:
                 i = int(a.get("index", -1))
                 if 0 <= i < len(self.tracks):
                     self.tracks.pop(i)
+                return
+            if t == "fill_previews":
+                missing = [x for x in self.tracks if not x.get("preview")]
+                if missing and not self.imports["busy"]:
+                    self.imports = {"busy": True, "done": 0, "total": len(missing),
+                                    "message": "Fragmenten zoeken bij Deezer/iTunes…", "error": ""}
+                    threading.Thread(target=run_fill_previews, args=(self, missing), daemon=True).start()
                 return
             if t == "remove_no_preview":
                 self.tracks = [x for x in self.tracks if x.get("preview")]
@@ -647,7 +758,7 @@ def run_import(room, url, csv_text):
                     full = fetch_track(item["id"])
                     if item.get("year"):          # jaartal uit CSV heeft voorrang
                         full["year"] = item["year"]
-                    full["preview"] = full["preview"] or item.get("preview")
+                    full["preview"] = full["preview"] or item.get("preview") or find_alt_preview(full["title"], full["artist"])
                     return full
                 except Exception:
                     if item.get("title") and item.get("year"):
@@ -655,7 +766,7 @@ def run_import(room, url, csv_text):
                     return None
             if not item.get("id"):
                 return {"id": None, "title": item["title"], "artist": item.get("artist") or "?",
-                        "year": item["year"], "preview": None, "cover": None}
+                        "year": item["year"], "preview": find_alt_preview(item["title"], item.get("artist")), "cover": None}
             return None  # al aanwezig
 
         added = 0
@@ -678,6 +789,21 @@ def run_import(room, url, csv_text):
         with room.lock:
             room.imports.update(busy=False, message="", error="Importeren mislukt: %s" % e)
             room.changed()
+
+
+def run_fill_previews(room, missing):
+    found = 0
+    for tr in missing:
+        url = find_alt_preview(tr.get("title"), tr.get("artist"))
+        with room.lock:
+            if url:
+                tr["preview"] = url
+                found += 1
+            room.imports["done"] += 1
+            room.changed()
+    with room.lock:
+        room.imports.update(busy=False, message="%d van de %d nummers hebben nu een fragment." % (found, len(missing)))
+        room.changed()
 
 
 def new_code():
@@ -744,6 +870,20 @@ class Handler(BaseHTTPRequestHandler):
             return self.events()
         if path == "/api/state":
             return self.long_poll()
+        m = re.match(r"^/api/deezer/(\d+)$", path)
+        if m:
+            try:
+                url = deezer_preview_url(int(m.group(1)))
+            except Exception:
+                url = None
+            if not url:
+                return self.send_json({"error": "Geen fragment"}, 404)
+            self.send_response(302)
+            self.send_header("Location", url)
+            self.send_header("Content-Length", "0")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return
         if path == "/" or not path.startswith("/api"):
             fname = "index.html" if path in ("/", "") or "." not in path else path.lstrip("/")
             full = os.path.normpath(os.path.join(STATIC, fname))
