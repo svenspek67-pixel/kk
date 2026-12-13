@@ -18,6 +18,7 @@ import time
 import unicodedata
 import urllib.parse
 from difflib import SequenceMatcher
+import urllib.error
 import urllib.request
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -84,10 +85,23 @@ def share_url():
 # Spotify (openbare embed-pagina's, geen API-sleutel nodig)
 # --------------------------------------------------------------------------
 
-def http_get(url, timeout=15):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "en"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read().decode("utf-8", "replace")
+def http_get(url, timeout=15, tries=6):
+    """Haalt een pagina op. Bij 'te veel verzoeken' (429) of een storing even wachten en opnieuw."""
+    for attempt in range(tries):
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "en"})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 502, 503, 504) or attempt == tries - 1:
+                raise
+            ra = e.headers.get("Retry-After", "")
+            wait = min(30, max(int(ra) if ra.isdigit() else 0, 3 * 2 ** attempt))
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt == tries - 1:
+                raise
+            wait = 2 * (attempt + 1)
+        time.sleep(wait + random.random())
 
 
 def embed_entity(kind, sid):
@@ -254,6 +268,29 @@ def check_guess(guess, track):
         "title_v": _verdict(t_score, len(t_target)) if g_title else "empty",
         "year_v": ("ok" if y.isdigit() and int(y) == track.get("year") else "no") if y else "empty",
     }
+
+
+def itunes_track(title, artist):
+    """Reserve als Spotify een nummer niet geeft: jaartal (oudste uitgave), fragment en hoes via iTunes."""
+    try:
+        q = "%s %s" % (artist or "", _clean_title(title))
+        d = json.loads(http_get("https://itunes.apple.com/search?" + urllib.parse.urlencode(
+            {"term": q, "entity": "song", "limit": 25}), tries=3))
+    except Exception:
+        return None
+    extra = re.compile(r"\b(live|remix|mix|demo|karaoke|instrumental|acoustic|akoestisch|cover|version|versie|edit)\b", re.I)
+    hits = [r for r in d.get("results") or []
+            if (r.get("releaseDate") or "")[:4].isdigit()
+            and _same_song(title, artist, r.get("trackName", ""), r.get("artistName", ""))
+            and (extra.search(title or "") or not extra.search(r.get("trackName", "") + " " + (r.get("collectionName") or "")))]
+    if not hits:
+        return None
+    years = [int(r["releaseDate"][:4]) for r in hits]
+    year = max(set(years), key=lambda y: (years.count(y), -y))   # vaakst voorkomend, bij gelijkspel het oudste
+    first = next(r for r in hits if int(r["releaseDate"][:4]) == year)
+    return {"year": year,
+            "preview": next((r["previewUrl"] for r in hits if r.get("previewUrl")), None),
+            "cover": (first.get("artworkUrl100") or "").replace("100x100", "300x300") or None}
 
 
 _deezer_cache = {}
@@ -812,13 +849,28 @@ def run_import(room, url, csv_text):
             items = rows_from_csv(csv_text)
             label = "CSV"
         else:
-            kind, sid = parse_spotify_ref(url)
-            if not kind:
-                raise ValueError("Dat lijkt geen Spotify-link (playlist, album of nummer)")
-            if kind == "track":
-                items, label = [{"id": sid}], "nummer"
-            else:
-                items, label = ids_from_collection(kind, sid)
+            # één of meer links (gescheiden door enter, spatie of komma)
+            links = [u for u in re.split(r"[\s,]+", url or "") if u.strip()]
+            if not links:
+                raise ValueError("Plak eerst een Spotify-link")
+            items, names, seen, full_lists = [], [], set(), 0
+            for n, link in enumerate(links, 1):
+                kind, sid = parse_spotify_ref(link)
+                if not kind:
+                    raise ValueError("Link %d lijkt geen Spotify-link (playlist, album of nummer)" % n)
+                with room.lock:
+                    room.imports.update(message="Link %d van %d lezen…" % (n, len(links)))
+                    room.changed()
+                if kind == "track":
+                    got, name = [{"id": sid}], "nummer"
+                else:
+                    got, name = ids_from_collection(kind, sid)
+                    full_lists += len(got) >= 100
+                names.append(name)
+                for it in got:
+                    if it["id"] not in seen:
+                        seen.add(it["id"]); items.append(it)
+            label = names[0] if len(names) == 1 else "%d links" % len(names)
         with room.lock:
             known = {x["id"] for x in room.tracks if x.get("id")}
             room.imports.update(total=len(items), message="%d nummers uit %s ophalen…" % (len(items), label))
@@ -834,7 +886,12 @@ def run_import(room, url, csv_text):
                     return full
                 except Exception:
                     if item.get("title") and item.get("year"):
-                        return dict(item, preview=item.get("preview"), cover=None)
+                        return dict(item, preview=item.get("preview") or find_alt_preview(item["title"], item.get("artist")), cover=None)
+                    if item.get("title"):
+                        alt = itunes_track(item["title"], item.get("artist")) or {}
+                        return {"id": item["id"], "title": item["title"], "artist": item.get("artist") or "?",
+                                "year": alt.get("year"), "cover": alt.get("cover"),
+                                "preview": item.get("preview") or alt.get("preview") or find_alt_preview(item["title"], item.get("artist"))}
                     return None
             if not item.get("id"):
                 return {"id": None, "title": item["title"], "artist": item.get("artist") or "?",
@@ -842,7 +899,7 @@ def run_import(room, url, csv_text):
             return None  # al aanwezig
 
         added = 0
-        with ThreadPoolExecutor(max_workers=8) as pool:
+        with ThreadPoolExecutor(max_workers=3) as pool:
             for res in pool.map(enrich, items):
                 with room.lock:
                     room.imports["done"] += 1
@@ -854,8 +911,8 @@ def run_import(room, url, csv_text):
                     if room.imports["done"] % 5 == 0 or room.imports["done"] == len(items):
                         room.changed()
         with room.lock:
-            note = "" if len(items) < 100 or csv_text else " (Spotify toont max. 100 nummers per playlist-link; gebruik een CSV-export voor grotere lijsten)"
-            room.imports.update(busy=False, message="%d nummers toegevoegd%s." % (added, note))
+            note = "" if csv_text or not full_lists else " Let op: Spotify geeft max. 100 nummers per link. Is je playlist groter? Splits hem in delen van 100 of gebruik CSV."
+            room.imports.update(busy=False, message="%d nummers toegevoegd (totaal %d).%s" % (added, len(room.tracks), note))
             room.changed()
     except Exception as e:  # noqa
         with room.lock:
