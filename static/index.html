@@ -52,6 +52,8 @@ h2{font-size:18px;margin-bottom:10px}
 .tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--field);border:1px solid var(--line);font-size:13px;font-weight:700}
 .code{font-size:40px;font-weight:900;letter-spacing:.18em;font-family:ui-monospace,Menlo,monospace}
 .logo svg{width:.8em;height:.8em;color:var(--coin);flex:none}
+.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:60;padding:20px;animation:pop .15s}
+.modal .panel{max-width:360px;width:100%;text-align:center}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2e1f14;border:1px solid var(--accent);padding:12px 18px;border-radius:12px;z-index:50;max-width:90vw;box-shadow:0 10px 30px #0008;animation:pop .2s}
 @keyframes pop{from{transform:translate(-50%,10px);opacity:0}}
 
@@ -64,7 +66,7 @@ h2{font-size:18px;margin-bottom:10px}
 /* lobby */
 .grid2{display:grid;grid-template-columns:1fr;gap:14px}
 @media(min-width:860px){.grid2{grid-template-columns:1fr 1.2fr}}
-.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .team{border-radius:14px;padding:12px;border:2px solid var(--tc);background:color-mix(in srgb,var(--tc) 12%,var(--field))}
 .team .name{font-weight:800;color:var(--tc)}
 .team input{padding:6px 8px;font-weight:800;color:var(--tc)}
@@ -150,6 +152,45 @@ h2{font-size:18px;margin-bottom:10px}
 .log{font-size:13px;color:var(--muted);display:flex;flex-direction:column-reverse;gap:4px;max-height:140px;overflow:auto}
 .winner{text-align:center;padding:30px 10px}
 .winner .big{font-size:42px;font-weight:900;color:var(--tc)}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,select{font-size:16px}  /* voorkomt inzoomen op iPhone */
+
+/* ---------- telefoon ---------- */
+@media (max-width: 640px){
+  .wrap{padding:10px 10px 40px}
+  .top{flex-wrap:nowrap;overflow-x:auto;margin:0 -10px 8px;padding:2px 10px;scrollbar-width:none}
+  .top::-webkit-scrollbar{display:none}
+  .score{flex:none;padding:6px 10px;font-size:13px}
+  .banner{margin:4px 0 8px}
+  .banner .who{font-size:20px}
+  .stage{gap:10px}
+  .stage>.panel:first-child{display:grid;grid-template-columns:128px 1fr;gap:14px;align-items:center;padding:12px}
+  .mystery{width:128px;height:166px;margin:0}
+  .face{border-radius:16px;padding:10px}
+  .back .q{font-size:62px}
+  .back .muted,.back .shoe{display:none}
+  .eq{height:18px}.eq i{width:4px}
+  @keyframes eq{0%,100%{height:4px}50%{height:18px}}
+  .front .year{font-size:40px}
+  .front .title{font-size:14px;margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .front .artist{font-size:12px}
+  .front a{font-size:11px;margin-top:6px!important}
+  .player{flex-direction:column;align-items:stretch;margin:0}
+  .player .bar{width:100%}
+  .player button{padding:14px}
+  .panel{padding:12px}
+  h2{font-size:16px;margin-bottom:6px}
+  .tl-wrap{padding:6px 0 26px}
+  .tl{min-height:124px}
+  .card{width:88px;height:118px;padding:6px}
+  .card .y{font-size:24px}
+  .slot{height:118px;width:38px}
+  .slot.pick{width:88px}
+  .slot.chal{width:70px}
+  .actions button.big{padding:15px}
+  .code{font-size:34px}
+  .logo{font-size:36px}
+}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}
 .confetti i{position:absolute;top:-20px;width:10px;height:14px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
@@ -163,8 +204,48 @@ const KEY = 'tijdlijn-session';
 let sess = JSON.parse(localStorage.getItem(KEY) || 'null');
 let S = null, es = null;
 const ui = { chal: null, listen: null, startForce: false, flipRound: -1, open: {}, lastRound: -1, confettiFor: -1 };
-const audio = new Audio();
-audio.preload = 'auto';
+/* Speler: gewone mp3-fragmenten (Spotify/Deezer/iTunes) of een onzichtbare YouTube-speler ("yt:<id>"). */
+const audio = (() => {
+  const html = new Audio(); html.preload = 'auto';
+  const on = {}; const emit = ev => (on[ev] || []).forEach(f => f());
+  let mode = 'html', yt = null, ytReady = null, ytPaused = true;
+  ['play','pause','ended','timeupdate'].forEach(ev => html.addEventListener(ev, () => mode === 'html' && emit(ev)));
+  function loadYT(){
+    if (ytReady) return ytReady;
+    ytReady = new Promise(res => {
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;overflow:hidden;opacity:.01;pointer-events:none';
+      box.innerHTML = '<div id="ytplayer"></div>';
+      document.body.appendChild(box);
+      window.onYouTubeIframeAPIReady = () => {
+        yt = new YT.Player('ytplayer', {width: 220, height: 220, playerVars: {playsinline: 1, controls: 0, disablekb: 1},
+          events: {onReady: () => res(yt), onStateChange: e => {
+            if (e.data === 1){ ytPaused = false; emit('play'); }
+            else if (e.data === 2){ ytPaused = true; emit('pause'); }
+            else if (e.data === 0){ ytPaused = true; emit('ended'); }
+          }}});
+      };
+      const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc);
+    });
+    return ytReady;
+  }
+  setInterval(() => { if (mode === 'yt' && !ytPaused) emit('timeupdate'); }, 500);
+  return {
+    addEventListener(ev, f){ (on[ev] = on[ev] || []).push(f); },
+    get paused(){ return mode === 'html' ? html.paused : ytPaused; },
+    get currentTime(){ return mode === 'html' ? html.currentTime : (yt && yt.getCurrentTime ? yt.getCurrentTime() : 0); },
+    get duration(){ return mode === 'html' ? html.duration : (yt && yt.getDuration ? yt.getDuration() : 0); },
+    isYT(){ return mode === 'yt'; },
+    setSource(src){
+      this.pause();
+      if (src.startsWith('yt:')){ mode = 'yt'; ytPaused = true; return loadYT().then(p => p.cueVideoById(src.slice(3))); }
+      mode = 'html'; html.src = src; html.currentTime = 0; return Promise.resolve();
+    },
+    clear(){ this.pause(); html.removeAttribute('src'); mode = 'html'; },
+    play(){ return mode === 'html' ? html.play() : loadYT().then(p => p.playVideo()); },
+    pause(){ if (mode === 'html') html.pause(); else if (yt && yt.pauseVideo) yt.pauseVideo(); },
+  };
+})();
 let audioSrc = null;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -178,6 +259,27 @@ const mode = () => MODES[S.settings.mode] || MODES.original;
 const SHOE = `<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(180 32 32)"><path d="M15 56 L11 31 A21 21 0 0 1 53 31 L49 56" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></g><g fill="var(--bg)"><circle cx="13" cy="26" r="1.8"/><circle cx="15" cy="38" r="1.8"/><circle cx="51" cy="26" r="1.8"/><circle cx="49" cy="38" r="1.8"/></g></svg>`;
 const hue = y => ((y - 1950) * 5 % 360 + 360) % 360;
 
+function ask(text, onYes){
+  document.querySelectorAll('.modal').forEach(m => m.remove());
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="panel col"><b style="font-size:17px">${esc(text)}</b>
+    <div class="row"><button class="ghost grow" data-a="no">Nee</button><button class="primary grow" data-a="yes">Ja</button></div></div>`;
+  m.addEventListener('click', e => {
+    const a = e.target.dataset && e.target.dataset.a;
+    if (a || e.target === m){ m.remove(); if (a === 'yes') onYes(); }
+  });
+  document.body.appendChild(m);
+}
+function inviteLink(){
+  const base = /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname) ? S.lan : location.origin;
+  return base + '/?code=' + S.code;
+}
+async function copyInvite(btn){
+  const link = inviteLink();
+  try { await navigator.clipboard.writeText(link); btn.textContent = '✔ Gekopieerd!'; }
+  catch(e){ prompt('Kopieer deze link:', link); }
+  setTimeout(() => { btn.textContent = '🔗 Kopieer uitnodigingslink'; }, 2000);
+}
 function toast(msg){
   document.querySelectorAll('.toast').forEach(t => t.remove());
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
@@ -222,7 +324,8 @@ async function revive(){
 }
 function leave(msg){
   pollId++; S = null;
-  if (sess && msg !== false) act('leave');
+  // zelf verlaten (msg === false): laat de server het weten. Room al weg: niets te melden.
+  if (sess && msg === false) post('/api/action', {code: sess.code, pid: sess.pid, type: 'leave'}).catch(() => {});
   saveSess(null); audio.pause(); audioSrc = null;
   history.replaceState(null, '', '/');
   renderHome(); if (msg) toast(msg);
@@ -234,8 +337,8 @@ function syncAudio(){
   const src = S && S.current && S.phase !== 'lobby' ? S.current.preview : null;
   if (src !== audioSrc){
     audioSrc = src;
-    if (src){ audio.src = src; audio.currentTime = 0; if (listening()) audio.play().catch(() => {}); }
-    else { audio.pause(); audio.removeAttribute('src'); }
+    if (src){ audio.setSource(src).then(() => { if (listening() && audioSrc === src) audio.play().catch(() => {}); }); }
+    else audio.clear();
   }
 }
 function togglePlay(){
@@ -269,20 +372,22 @@ function render(){
 }
 
 function renderHome(){
-  const code = new URLSearchParams(location.search).get('code') || '';
+  const code = (new URLSearchParams(location.search).get('code') || '').toUpperCase();
   const name = localStorage.getItem('tijdlijn-name') || '';
   app.innerHTML = `
   <div class="home"><div class="panel col" style="gap:14px">
     <div style="text-align:center"><div class="logo">${SHOE}LOTSTER</div>
       <div class="muted" style="margin-top:6px">Raad het jaar en galoppeer door de tijd. Met je eigen Spotify-playlist.</div></div>
+    ${sess && !code ? `<button class="ok" onclick="history.replaceState(null,'','/?code='+sess.code);connect()">↩ Terug naar room ${esc(sess.code)}</button>` : ''}
     <input id="name" placeholder="Jouw naam" maxlength="20" value="${esc(name)}">
     <input id="pw" type="password" placeholder="Groepswachtwoord" autocomplete="current-password" value="${esc(localStorage.getItem('lotster-pw') || '')}">
-    ${code ? '' : `<button class="primary big" onclick="createRoom()">🐴 Room maken</button><div class="divider">of doe mee</div>`}
-    <div class="row"><input id="code" class="grow code" style="font-size:22px;padding:10px;text-transform:uppercase;width:auto" placeholder="CODE" maxlength="4" value="${esc(code)}">
-      <button class="${code ? 'primary' : ''}" onclick="joinRoom()" style="min-width:120px">Join room</button></div>
-    ${code ? `<button class="ghost small" onclick="history.replaceState(null,'','/');renderHome()">Zelf een room maken</button>` : ''}
+    <div class="divider">Meedoen met een vriend</div>
+    <div class="row"><input id="code" class="grow code" style="font-size:22px;padding:10px;text-transform:uppercase;width:auto;min-width:0;flex:1 1 100px" placeholder="CODE" maxlength="4" value="${esc(code)}" autocapitalize="characters" autocomplete="off">
+      <button class="primary" onclick="joinRoom()" style="flex:none">Join room</button></div>
+    ${code ? '' : `<div class="divider">of zelf hosten</div><button class="ghost big" onclick="createRoom()">🐴 Nieuwe room maken</button>`}
+    ${code ? `<button class="ghost small" onclick="history.replaceState(null,'','/');renderHome()">Zelf een nieuwe room maken</button>` : ''}
   </div></div>`;
-  document.getElementById(code ? 'name' : 'name').focus();
+  document.getElementById(name ? (code ? 'pw' : 'code') : 'name').focus();
   document.getElementById('code').addEventListener('keydown', e => e.key === 'Enter' && joinRoom());
 }
 function getName(){
@@ -313,7 +418,8 @@ function lobbyHTML(){
   const teams = S.teams.map((t, i) => {
     const members = S.players.filter(p => p.team === i);
     return `<div class="team" style="--tc:${t.color}">
-      ${host ? `<input data-k="tn${i}" value="${esc(t.name)}" maxlength="24" onchange="act('rename_team',{team:${i},name:this.value})">` : `<div class="name">${esc(t.name)}</div>`}
+      ${host || S.me.team === i ? `<input data-k="tn${i}" value="${esc(t.name)}" maxlength="24" onchange="act('rename_team',{team:${i},name:this.value})" onkeydown="event.key==='Enter'&&this.blur()">
+        ${S.me.team === i ? '<div class="small muted" style="margin-top:4px">✏️ Tik om te hernoemen</div>' : ''}` : `<div class="name">${esc(t.name)}</div>`}
       <div class="col" style="gap:4px;margin:10px 0;min-height:22px">
         ${members.map(p => `<div class="member"><span class="dot ${p.online ? 'on' : ''}"></span>${esc(p.name)}${p.host ? ' 👑' : ''}</div>`).join('') || '<span class="muted small">nog niemand</span>'}
       </div>
@@ -341,8 +447,8 @@ function lobbyHTML(){
       ${tracks.length ? `
       <div class="row small"><b>${tracks.length} nummers</b>
         ${noYear ? `<span style="color:var(--bad)">${noYear} zonder jaartal (worden overgeslagen)</span>` : ''}
-        ${noPrev ? `<span class="muted">${noPrev} zonder preview</span><button class="small ghost" onclick="act('remove_no_preview')">Verwijder die</button>` : ''}
-        <span class="grow"></span><button class="small ghost" onclick="confirm('Alle nummers verwijderen?') && act('clear_tracks')">Lijst leegmaken</button></div>
+        ${noPrev ? `<span class="muted">${noPrev} zonder fragment</span><button class="small" onclick="act('fill_previews')">🔎 Zoek fragment</button><button class="small ghost" onclick="act('remove_no_preview')">Verwijder die</button>` : ''}
+        <span class="grow"></span><button class="small ghost" onclick="ask('Alle nummers verwijderen?', () => act('clear_tracks'))">Lijst leegmaken</button></div>
       <div class="small muted">Tip: Spotify geeft soms het jaar van een remaster of verzamelalbum. Pas het jaartal hieronder aan als het niet klopt.</div>
       <div class="tracks" data-scroll="tracks"><table>${tracks.map((t, i) => `
         <tr class="${t.year ? '' : 'noyear'}"><td class="y"><input data-k="y${i}" inputmode="numeric" maxlength="4" value="${t.year ?? ''}" onchange="act('edit_track',{index:${i},year:this.value})"></td>
@@ -365,13 +471,14 @@ function lobbyHTML(){
   }
   return `<div class="wrap col" style="gap:14px">
     <div class="row"><div class="logo" style="font-size:28px">${SHOE}LOTSTER</div><span class="grow"></span>
-      <button class="small ghost" onclick="confirm('Room verlaten?') && leave(false)">Verlaten</button></div>
+      <button class="small ghost" onclick="ask('Room verlaten?', () => leave(false))">Verlaten</button></div>
     <div class="grid2">
       <div class="col" style="gap:14px">
         <div class="panel" style="text-align:center">
           <div class="muted small">Room-code</div>
           <div class="code">${esc(S.code)}</div>
-          <div class="small muted">Vrienden openen <b style="color:var(--text)">${esc(/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname) ? S.lan : location.origin)}</b> en vullen deze code in bij <b>Join room</b>.</div>
+          <div class="small muted">Stuur je vrienden de uitnodigingslink, of laat ze <b style="color:var(--text)">${esc(inviteLink().split('/?')[0])}</b> openen en deze code invullen bij <b>Join room</b>.</div>
+          <button class="small" style="margin-top:10px" onclick="copyInvite(this)">🔗 Kopieer uitnodigingslink</button>
         </div>
         <div class="panel"><div class="row" style="margin-bottom:10px"><h2 style="margin:0" class="grow">👥 Teams (${S.teams.length}/6)</h2>
           ${S.me.host && S.settings.mode !== 'coop' ? `${S.teams.length > 2 ? `<button class="small ghost" onclick="setTeams(${S.teams.length - 1})">− Team</button>` : ''}
@@ -492,8 +599,8 @@ function actionsHTML(){
     if (mine) return `<div class="actions">
       <div class="small muted" style="text-align:center">${S.pendingSlot === null ? 'Tik op een <b>+</b> om de kaart op jullie tijdlijn te leggen.' : 'Goed zo? Zet hem vast. Je kunt nog verschuiven.'}</div>
       <button class="primary big" ${S.pendingSlot === null ? 'disabled' : ''} onclick="act('lock')">✔ Vastzetten</button>
-      ${!mode().coop && at.coins >= 1 ? `<button class="ghost" onclick="confirm('1 muntje inleveren om dit nummer over te slaan?') && act('skip')">⏭ Nummer overslaan (1 🪙)</button>` : ''}
-      ${!mode().coop && at.coins >= S.buyCost ? `<button class="coin" onclick="confirm('${S.buyCost} muntjes inleveren en deze kaart zeker krijgen?') && act('buy')">🪙 Kaart kopen (${S.buyCost} muntjes)</button>` : ''}
+      ${!mode().coop && at.coins >= 1 ? `<button class="ghost" onclick="ask('1 muntje inleveren om dit nummer over te slaan?', () => act('skip'))">⏭ Nummer overslaan (1 🪙)</button>` : ''}
+      ${!mode().coop && at.coins >= S.buyCost ? `<button class="coin" onclick="ask('${S.buyCost} muntjes inleveren en deze kaart zeker krijgen?', () => act('buy'))">🪙 Kaart kopen (${S.buyCost} muntjes)</button>` : ''}
       ${!myTeamActive ? '<div class="small muted" style="text-align:center">(Dit team heeft geen spelers, dus jij als host speelt voor ze.)</div>' : ''}</div>`;
     return `<div class="actions"><div style="text-align:center"><b style="color:${at.color}">${esc(at.name)}</b> denkt na… 🤔<div class="small muted">Luister mee en bedenk of je bezwaar wilt maken!</div></div></div>`;
   }
@@ -565,7 +672,7 @@ function hostToolsHTML(){
       ${S.teams.map((t, i) => `<div class="row"><b class="grow" style="color:${t.color}">${esc(t.name)}</b> ${t.coins} 🪙
         <button class="small" onclick="act('give_coin',{team:${i},delta:-1})">−</button><button class="small" onclick="act('give_coin',{team:${i},delta:1})">+</button></div>`).join('')}
       <label class="row"><input type="checkbox" style="width:auto" ${listening() ? 'checked' : ''} onchange="ui.listen=this.checked;this.checked?audio.play().catch(()=>{}):audio.pause()"> Muziek op dit apparaat</label>
-      <button class="ghost" onclick="confirm('Spel stoppen en terug naar de lobby?') && act('to_lobby')">⏹ Terug naar lobby</button>
+      <button class="ghost" onclick="ask('Spel stoppen en terug naar de lobby?', () => act('to_lobby'))">⏹ Terug naar lobby</button>
     </div></details>`;
 }
 function endedHTML(){
@@ -597,11 +704,11 @@ function confetti(){
 }
 
 /* ---------- start ---------- */
-if (sess){
-  const urlCode = new URLSearchParams(location.search).get('code');
-  if (urlCode && urlCode.toUpperCase() !== sess.code){ saveSess(null); renderHome(); }
-  else { app.innerHTML = '<div class="home"><div class="muted">Verbinden…</div></div>'; connect(); }
-} else renderHome();
+{
+  const urlCode = (new URLSearchParams(location.search).get('code') || '').toUpperCase();
+  if (sess && urlCode === sess.code){ app.innerHTML = '<div class="home"><div class="muted">Verbinden…</div></div>'; connect(); }
+  else renderHome();   // geen automatische sprong naar een oude room
+}
 </script>
 </body>
 </html>
