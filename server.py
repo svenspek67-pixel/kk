@@ -686,7 +686,11 @@ class Room:
             # teamgenoten zien elkaars antwoord terwijl ze typen
             if self.phase != "placing" or not self.can_act_for_active(pid):
                 raise GameError("Dit kan nu niet")
-            self.guess = {k: str(a.get(k) or "")[:80] for k in ("artist", "title", "year")}
+            g = dict(self.guess or {})
+            for k in ("artist", "title", "year"):
+                if k in a:                      # alleen het vak dat iemand aanpast
+                    g[k] = str(a.get(k) or "")[:80]
+            self.guess = g
             return
 
         if t == "lock":
