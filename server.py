@@ -1,0 +1,919 @@
+#!/usr/bin/env python3
+"""Lotster - een muziek-tijdlijnspel voor vrienden.
+
+Start:  python3 server.py      (daarna http://localhost:8000)
+Geen extra pakketten nodig: alleen de standaard Python-bibliotheek.
+"""
+import csv
+import hmac
+import io
+import json
+import os
+import random
+import re
+import socket
+import string
+import threading
+import time
+import urllib.request
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+STATIC = os.path.join(ROOT, "static")
+PORT = int(os.environ.get("PORT", "8000"))
+UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
+TEAM_COLORS = ["#ff4d6d", "#4dabf7", "#ffd43b", "#69db7c", "#b197fc", "#ff922b"]
+TEAM_NAMES = ["Rood", "Blauw", "Geel", "Groen", "Paars", "Oranje"]
+MAX_COINS = 5
+MODES = {
+    "original": {"coins": 2, "bonus": True, "name": False, "year": False},
+    "pro": {"coins": 5, "bonus": False, "name": True, "year": False},
+    "expert": {"coins": 3, "bonus": False, "name": True, "year": True},
+    "coop": {"coins": 5, "bonus": False, "name": False, "year": False},
+}
+BUY_COST = 3
+ROOM_TTL = 12 * 3600
+ONLINE_WINDOW = 35
+
+rooms = {}
+rooms_lock = threading.Lock()
+
+
+def load_password():
+    """Groepswachtwoord: uit de omgeving (LOTSTER_PASSWORD) of uit wachtwoord.txt (wordt aangemaakt)."""
+    pw = os.environ.get("LOTSTER_PASSWORD")
+    if pw:
+        return pw.strip()
+    path = os.path.join(ROOT, "wachtwoord.txt")
+    if not os.path.exists(path):
+        words = ["disco", "vinyl", "radio", "gitaar", "drums", "neon", "cassette", "jukebox", "ritme", "refrein"]
+        pw = "%s-%s-%d" % (random.choice(words), random.choice(words), random.randint(10, 99))
+        with open(path, "w") as f:
+            f.write(pw + "\n")
+    with open(path) as f:
+        return f.read().strip()
+
+
+PASSWORD = load_password()
+
+
+def check_password(data):
+    if PASSWORD and not hmac.compare_digest((data.get("pw") or "").strip().lower(), PASSWORD.lower()):
+        raise GameError("Verkeerd wachtwoord")
+
+
+def share_url():
+    path = os.path.join(ROOT, "link.txt")
+    try:
+        with open(path) as f:
+            link = f.read().strip()
+        if link:
+            return link
+    except OSError:
+        pass
+    return LAN_URL
+
+
+# --------------------------------------------------------------------------
+# Spotify (openbare embed-pagina's, geen API-sleutel nodig)
+# --------------------------------------------------------------------------
+
+def http_get(url, timeout=15):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "en"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def embed_entity(kind, sid):
+    html = http_get("https://open.spotify.com/embed/%s/%s" % (kind, sid))
+    m = re.search(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', html, re.S)
+    if not m:
+        raise ValueError("Spotify-pagina kon niet gelezen worden")
+    entity = json.loads(m.group(1))["props"]["pageProps"]["state"]["data"]["entity"]
+    return entity, html
+
+
+def parse_spotify_ref(text):
+    m = re.search(r"(playlist|album|track)[/:]([A-Za-z0-9]{22})", text or "")
+    if not m:
+        return None, None
+    return m.group(1), m.group(2)
+
+
+def track_id_from(text):
+    m = re.search(r"track[/:]([A-Za-z0-9]{22})", text or "")
+    return m.group(1) if m else None
+
+
+def fetch_track(tid):
+    e, html = embed_entity("track", tid)
+    iso = ((e.get("releaseDate") or {}).get("isoString") or "")
+    year = int(iso[:4]) if iso[:4].isdigit() else None
+    cover = None
+    m = re.search(r"https://image-cdn-[a-z]+\.spotifycdn\.com/image/ab67616d00001e02[a-f0-9]+", html)
+    if not m:
+        m = re.search(r"https://(?:image-cdn-[a-z]+\.spotifycdn\.com|i\.scdn\.co)/image/[a-f0-9]+", html)
+    if m:
+        cover = m.group(0)
+    return {
+        "id": tid,
+        "title": e.get("title") or e.get("name") or "?",
+        "artist": ", ".join(a.get("name", "") for a in (e.get("artists") or [])) or "?",
+        "year": year,
+        "preview": (e.get("audioPreview") or {}).get("url"),
+        "cover": cover,
+    }
+
+
+def ids_from_collection(kind, sid):
+    e, _ = embed_entity(kind, sid)
+    out = []
+    for t in e.get("trackList") or []:
+        tid = track_id_from(t.get("uri", ""))
+        if tid:
+            out.append({"id": tid, "title": t.get("title"), "artist": t.get("subtitle"),
+                        "preview": (t.get("audioPreview") or {}).get("url")})
+    return out, e.get("name") or e.get("title") or "playlist"
+
+
+def rows_from_csv(text):
+    """Leest een CSV-export (bijv. van Exportify). Kolommen worden flexibel herkend."""
+    reader = csv.DictReader(io.StringIO(text.lstrip("﻿")))
+    if not reader.fieldnames:
+        raise ValueError("CSV is leeg")
+    keys = {k: (k or "").strip().lower() for k in reader.fieldnames}
+
+    def find(*cands):
+        for k, low in keys.items():
+            for c in cands:
+                if c in low:
+                    return k
+        return None
+
+    k_uri = find("track uri", "uri", "spotify", "url", "link")
+    k_title = find("track name", "title", "titel", "nummer", "song")
+    if k_title is None:
+        k_title = find("name", "naam")
+    k_artist = find("artist", "artiest")
+    k_year = find("release date", "year", "jaar", "release")
+    out = []
+    for row in reader:
+        tid = track_id_from(row.get(k_uri, "") if k_uri else "")
+        year = None
+        if k_year:
+            m = re.search(r"\d{4}", row.get(k_year) or "")
+            year = int(m.group(0)) if m else None
+        title = (row.get(k_title) or "").strip() if k_title else ""
+        artist = (row.get(k_artist) or "").strip() if k_artist else ""
+        artist = artist.replace(";", ", ")
+        if tid or (title and year):
+            out.append({"id": tid, "title": title or None, "artist": artist or None, "year": year})
+    if not out:
+        raise ValueError("Geen nummers gevonden in de CSV (verwacht kolommen zoals Track URI / Track Name / Artist / Release Date)")
+    return out
+
+
+# --------------------------------------------------------------------------
+# Room / spellogica
+# --------------------------------------------------------------------------
+
+class GameError(Exception):
+    pass
+
+
+class Room:
+    def __init__(self, code, host_pid, host_name):
+        self.code = code
+        self.host = host_pid
+        self.lock = threading.RLock()
+        self.cond = threading.Condition(self.lock)
+        self.version = 0
+        self.touched = time.time()
+        self.players = {host_pid: {"name": host_name, "team": 0, "online": 0}}
+        self.settings = {"teams": 2, "win": 10, "coins": 2, "mode": "original"}
+        self.teams = []
+        self.make_teams(2)
+        self.tracks = []
+        self.imports = {"busy": False, "done": 0, "total": 0, "message": "", "error": ""}
+        self.phase = "lobby"
+        self.reset_game_state()
+
+    def reset_game_state(self):
+        self.deck = []
+        self.turn = 0
+        self.current = None
+        self.pending_slot = None
+        self.challenges = []
+        self.passed = set()
+        self.result = None
+        self.round = 0
+        self.winner = None
+        self.log = []
+        for t in self.teams:
+            t["cards"] = []
+            t["coins"] = 0
+
+    def make_teams(self, n):
+        old = self.teams
+        self.teams = []
+        for i in range(n):
+            name = old[i]["name"] if i < len(old) else "Team " + TEAM_NAMES[i]
+            self.teams.append({"name": name, "color": TEAM_COLORS[i], "cards": [], "coins": 0})
+        for p in self.players.values():
+            if p["team"] is not None and p["team"] >= n:
+                p["team"] = None
+
+    def changed(self):
+        self.version += 1
+        self.touched = time.time()
+        self.cond.notify_all()
+
+    def add_log(self, text):
+        self.log.append(text)
+        self.log = self.log[-12:]
+
+    # ---- helpers ----
+    def team_of(self, pid):
+        p = self.players.get(pid)
+        return None if p is None else p["team"]
+
+    @property
+    def mode(self):
+        return MODES[self.settings["mode"]]
+
+    def active_empty(self):
+        return not any(p["team"] == self.turn for p in self.players.values())
+
+    def can_act_for_active(self, pid):
+        # Alleen het team dat aan de beurt is. De host mag alleen invallen als dat team geen spelers heeft.
+        return self.team_of(pid) == self.turn or (pid == self.host and self.active_empty())
+
+    @staticmethod
+    def fits(cards, slot, year):
+        lo = cards[slot - 1]["year"] if slot > 0 else -10 ** 9
+        hi = cards[slot]["year"] if slot < len(cards) else 10 ** 9
+        return lo <= year <= hi
+
+    @staticmethod
+    def insert_card(team, card):
+        team["cards"].append(card)
+        team["cards"].sort(key=lambda c: c["year"])
+
+    def draw(self):
+        if not self.deck:
+            return None
+        return self.deck.pop()
+
+    def start_turn(self):
+        self.current = self.draw()
+        self.pending_slot = None
+        self.challenges = []
+        self.passed = set()
+        self.result = None
+        if self.current is None:
+            self.finish_by_empty_deck()
+            return
+        self.round += 1
+        self.phase = "placing"
+
+    def finish_by_empty_deck(self):
+        if self.settings["mode"] == "coop":
+            self.winner = None
+            self.phase = "ended"
+            self.add_log("De stapel is op voordat jullie %d kaarten hadden." % self.settings["win"])
+            return
+        best = max(range(len(self.teams)), key=lambda i: (len(self.teams[i]["cards"]), self.teams[i]["coins"]))
+        self.winner = best
+        self.phase = "ended"
+        self.add_log("De stapel is op! %s wint met de meeste kaarten." % self.teams[best]["name"])
+
+    def other_teams_waiting(self):
+        """Teams die nog bezwaar zouden kunnen maken."""
+        challenged = {c["team"] for c in self.challenges}
+        return [i for i, t in enumerate(self.teams)
+                if i != self.turn and t["coins"] > 0 and i not in challenged and i not in self.passed]
+
+    def do_reveal(self):
+        team = self.teams[self.turn]
+        year = self.current["year"]
+        ok = self.fits(team["cards"], self.pending_slot, year)
+        res = {"correct": ok, "slot": self.pending_slot, "taker": None, "bonus": False, "bought": False}
+        if ok and self.mode["name"]:
+            res["verify"] = True
+            self.add_log("%s plaatste %s (%d) goed: nu nog %s." % (
+                team["name"], self.current["title"], year,
+                "titel, artiest en jaartal" if self.mode["year"] else "titel en artiest"))
+        elif ok:
+            self.insert_card(team, self.current)
+            res["taker"] = self.turn
+            self.add_log("%s plaatste %s (%d) goed!" % (team["name"], self.current["title"], year))
+        elif self.settings["mode"] == "coop":
+            team["coins"] -= 1
+            self.add_log("Fout: %s is uit %d. Dat kost een muntje (nog %d)." % (self.current["title"], year, team["coins"]))
+        else:
+            for c in self.challenges:
+                if self.fits(team["cards"], c["slot"], year):
+                    self.insert_card(self.teams[c["team"]], self.current)
+                    res["taker"] = c["team"]
+                    self.add_log("Bezwaar van %s klopte: zij pakken %s (%d)!" % (
+                        self.teams[c["team"]]["name"], self.current["title"], year))
+                    break
+            else:
+                self.add_log("%s zat fout: %s is uit %d." % (team["name"], self.current["title"], year))
+        self.result = res
+        self.phase = "reveal"
+        self.check_winner()
+
+    def check_winner(self):
+        if self.settings["mode"] == "coop" and self.teams[0]["coins"] <= 0:
+            self.winner = None
+            self.phase = "ended"
+            self.add_log("De muntjes zijn op. Helaas, samen verloren!")
+            return
+        win = self.settings["win"]
+        leaders = [i for i, t in enumerate(self.teams) if len(t["cards"]) >= win]
+        if leaders:
+            self.winner = max(leaders, key=lambda i: len(self.teams[i]["cards"]))
+            self.phase = "ended"
+            self.add_log("%s heeft %d kaarten en wint!" % (self.teams[self.winner]["name"], len(self.teams[self.winner]["cards"])))
+
+    # ---- acties ----
+    def action(self, pid, a):
+        if pid not in self.players:
+            raise GameError("Je zit niet (meer) in deze room")
+        t = a.get("type")
+        is_host = pid == self.host
+        me_team = self.team_of(pid)
+
+        if t == "join_team":
+            team = a.get("team")
+            if self.phase != "lobby" and self.players[pid]["team"] is not None and not is_host:
+                raise GameError("Je kunt tijdens het spel niet van team wisselen")
+            if not isinstance(team, int) or not 0 <= team < len(self.teams):
+                raise GameError("Onbekend team")
+            self.players[pid]["team"] = team
+            return
+
+        if t == "leave":
+            if pid != self.host:
+                del self.players[pid]
+            return
+
+        # ---------- lobby (host) ----------
+        if self.phase == "lobby":
+            if not is_host:
+                raise GameError("Alleen de host kan dit doen")
+            if t == "settings":
+                mode = a.get("mode", self.settings["mode"])
+                if mode not in MODES:
+                    mode = "original"
+                if mode != self.settings["mode"] and "coins" not in a:
+                    a["coins"] = MODES[mode]["coins"]
+                elif mode != self.settings["mode"]:
+                    a["coins"] = MODES[mode]["coins"]
+                self.settings["mode"] = mode
+                n = int(a.get("teams", self.settings["teams"]))
+                self.settings["teams"] = 1 if mode == "coop" else max(2, min(6, n))
+                self.settings["win"] = max(3, min(30, int(a.get("win", self.settings["win"]))))
+                self.settings["coins"] = max(0, min(MAX_COINS, int(a.get("coins", self.settings["coins"]))))
+                if len(self.teams) != self.settings["teams"]:
+                    self.make_teams(self.settings["teams"])
+                return
+            if t == "rename_team":
+                i = int(a.get("team", -1))
+                name = (a.get("name") or "").strip()[:24]
+                if 0 <= i < len(self.teams) and name:
+                    self.teams[i]["name"] = name
+                return
+            if t == "import":
+                if self.imports["busy"]:
+                    raise GameError("Er loopt al een import")
+                self.imports = {"busy": True, "done": 0, "total": 0, "message": "Playlist ophalen…", "error": ""}
+                threading.Thread(target=run_import, args=(self, a.get("url"), a.get("csv")), daemon=True).start()
+                return
+            if t == "edit_track":
+                i = int(a.get("index", -1))
+                if 0 <= i < len(self.tracks):
+                    y = a.get("year")
+                    if y is not None and str(y).strip().isdigit():
+                        self.tracks[i]["year"] = int(str(y).strip())
+                return
+            if t == "remove_track":
+                i = int(a.get("index", -1))
+                if 0 <= i < len(self.tracks):
+                    self.tracks.pop(i)
+                return
+            if t == "remove_no_preview":
+                self.tracks = [x for x in self.tracks if x.get("preview")]
+                return
+            if t == "clear_tracks":
+                self.tracks = []
+                return
+            if t == "start":
+                usable = [x for x in self.tracks if x.get("year")]
+                if len(usable) < len(self.teams) + 5:
+                    raise GameError("Je hebt minstens %d nummers met een jaartal nodig" % (len(self.teams) + 5))
+                if self.settings["mode"] == "coop":
+                    a["force"] = True
+                empty = [tm["name"] for i, tm in enumerate(self.teams)
+                         if not any(p["team"] == i for p in self.players.values())]
+                if empty and not a.get("force"):
+                    raise GameError("Nog geen spelers in: %s. Druk nogmaals op Start om toch te beginnen." % ", ".join(empty))
+                if self.settings["mode"] == "coop":
+                    for p in self.players.values():
+                        p["team"] = 0
+                self.reset_game_state()
+                self.deck = [dict(x) for x in usable]
+                random.shuffle(self.deck)
+                for tm in self.teams:
+                    tm["cards"] = [self.draw()]
+                    tm["coins"] = self.settings["coins"]
+                self.turn = random.randrange(len(self.teams))
+                self.add_log("Het spel is begonnen! %s mag beginnen." % self.teams[self.turn]["name"])
+                self.start_turn()
+                return
+            raise GameError("Dit kan nu niet")
+
+        if t == "to_lobby":
+            if not is_host:
+                raise GameError("Alleen de host kan dit doen")
+            self.phase = "lobby"
+            self.reset_game_state()
+            return
+
+        if t == "give_coin":
+            # host kan altijd handmatig muntjes corrigeren
+            if not is_host:
+                raise GameError("Alleen de host kan dit doen")
+            i = int(a.get("team", -1))
+            d = int(a.get("delta", 1))
+            if 0 <= i < len(self.teams):
+                self.teams[i]["coins"] = max(0, min(MAX_COINS, self.teams[i]["coins"] + d))
+            return
+
+        # ---------- spel ----------
+        if t == "place":
+            if self.phase != "placing":
+                raise GameError("Je kunt nu niet plaatsen")
+            if not self.can_act_for_active(pid):
+                raise GameError("Jullie zijn niet aan de beurt")
+            slot = int(a.get("slot", -1))
+            if not 0 <= slot <= len(self.teams[self.turn]["cards"]):
+                raise GameError("Ongeldige plek")
+            self.pending_slot = slot
+            return
+
+        if t == "lock":
+            if self.phase != "placing" or not self.can_act_for_active(pid):
+                raise GameError("Dit kan nu niet")
+            if self.pending_slot is None:
+                raise GameError("Kies eerst een plek op de tijdlijn")
+            self.add_log("%s heeft de kaart geplaatst." % self.teams[self.turn]["name"])
+            if self.other_teams_waiting():
+                self.phase = "challenge"
+            else:
+                self.do_reveal()
+            return
+
+        if t == "skip":
+            if self.phase != "placing" or not self.can_act_for_active(pid) or self.settings["mode"] == "coop":
+                raise GameError("Dit kan nu niet")
+            team = self.teams[self.turn]
+            if team["coins"] < 1:
+                raise GameError("Je hebt geen muntjes meer")
+            team["coins"] -= 1
+            self.add_log("%s sloeg %s (%s) over voor 1 muntje." % (
+                team["name"], self.current["title"], self.current["year"]))
+            self.start_turn()
+            return
+
+        if t == "verify":
+            if self.phase != "reveal" or not self.can_act_for_active(pid) or not (self.result or {}).get("verify"):
+                raise GameError("Dit kan nu niet")
+            team = self.teams[self.turn]
+            self.result["verify"] = False
+            if a.get("ok"):
+                self.insert_card(team, self.current)
+                self.result["taker"] = self.turn
+                self.add_log("%s noemde alles goed en houdt de kaart!" % team["name"])
+                self.check_winner()
+            else:
+                self.result["correct"] = False
+                self.result["named_wrong"] = True
+                self.add_log("%s noemde het niet goed: de kaart wordt afgelegd." % team["name"])
+            return
+
+        if t == "buy":
+            if self.phase != "placing" or not self.can_act_for_active(pid) or self.settings["mode"] == "coop":
+                raise GameError("Dit kan nu niet")
+            team = self.teams[self.turn]
+            if team["coins"] < BUY_COST:
+                raise GameError("Je hebt %d muntjes nodig" % BUY_COST)
+            team["coins"] -= BUY_COST
+            self.insert_card(team, self.current)
+            self.pending_slot = None
+            self.result = {"correct": True, "slot": None, "taker": self.turn, "bonus": False, "bought": True}
+            self.add_log("%s kocht de kaart voor %d muntjes." % (team["name"], BUY_COST))
+            self.phase = "reveal"
+            self.check_winner()
+            return
+
+        if t == "challenge":
+            if self.phase != "challenge":
+                raise GameError("Bezwaar maken kan nu niet")
+            if me_team is None or me_team == self.turn:
+                raise GameError("Alleen andere teams kunnen bezwaar maken")
+            team = self.teams[me_team]
+            if any(c["team"] == me_team for c in self.challenges) or me_team in self.passed:
+                raise GameError("Jullie team heeft al gekozen")
+            if team["coins"] < 1:
+                raise GameError("Jullie hebben geen muntjes meer")
+            slot = int(a.get("slot", -1))
+            if not 0 <= slot <= len(self.teams[self.turn]["cards"]):
+                raise GameError("Ongeldige plek")
+            if slot == self.pending_slot or any(c["slot"] == slot for c in self.challenges):
+                raise GameError("Die plek is al gekozen, kies een andere")
+            team["coins"] -= 1
+            self.challenges.append({"team": me_team, "slot": slot})
+            self.add_log("BEZWAAR! %s gooit een muntje in." % team["name"])
+            if not self.other_teams_waiting():
+                self.do_reveal()
+            return
+
+        if t == "pass":
+            if self.phase != "challenge" or me_team is None or me_team == self.turn:
+                raise GameError("Dit kan nu niet")
+            self.passed.add(me_team)
+            if not self.other_teams_waiting():
+                self.do_reveal()
+            return
+
+        if t == "reveal":
+            if self.phase != "challenge" or not self.can_act_for_active(pid):
+                raise GameError("Dit kan nu niet")
+            self.do_reveal()
+            return
+
+        if t == "bonus":
+            if self.phase not in ("reveal", "ended") or not self.can_act_for_active(pid):
+                raise GameError("Dit kan nu niet")
+            if not self.mode["bonus"]:
+                raise GameError("In deze variant kun je geen muntjes verdienen")
+            if self.result and not self.result["bonus"]:
+                team = self.teams[self.turn]
+                team["coins"] = min(MAX_COINS, team["coins"] + 1)
+                self.result["bonus"] = True
+                self.add_log("%s raadde titel en artiest: +1 muntje." % team["name"])
+            return
+
+        if t == "next":
+            if self.phase != "reveal" or not self.can_act_for_active(pid):
+                raise GameError("Dit kan nu niet")
+            if (self.result or {}).get("verify"):
+                raise GameError("Bevestig eerst of titel en artiest goed genoemd zijn")
+            self.turn = (self.turn + 1) % len(self.teams)
+            self.start_turn()
+            return
+
+        raise GameError("Onbekende actie")
+
+    # ---- state voor één speler ----
+    def view(self, pid):
+        is_host = pid == self.host
+        me = self.players.get(pid)
+        cur = None
+        if self.current:
+            cur = {"preview": self.current.get("preview")}
+            if self.phase in ("reveal", "ended"):
+                cur.update({k: self.current.get(k) for k in ("title", "artist", "year", "cover", "id")})
+        return {
+            "code": self.code,
+            "version": self.version,
+            "me": {"pid": pid, "name": me["name"] if me else None, "team": me["team"] if me else None, "host": is_host},
+            "hostName": self.players.get(self.host, {}).get("name"),
+            "phase": self.phase,
+            "players": [{"name": p["name"], "team": p["team"], "online": p["online"] > 0 or time.time() - p.get("seen", 0) < ONLINE_WINDOW, "host": k == self.host}
+                        for k, p in self.players.items()],
+            "teams": [{"name": t["name"], "color": t["color"], "coins": t["coins"],
+                       "cards": [{"title": c["title"], "artist": c["artist"], "year": c["year"], "cover": c.get("cover")}
+                                 for c in t["cards"]]} for t in self.teams],
+            "settings": self.settings,
+            "tracks": [{"title": x["title"], "artist": x["artist"], "year": x.get("year"),
+                        "preview": bool(x.get("preview"))} for x in self.tracks] if is_host and self.phase == "lobby" else None,
+            "trackCount": len(self.tracks),
+            "imports": self.imports,
+            "turn": self.turn,
+            "activeEmpty": self.active_empty() if self.teams else False,
+            "round": self.round,
+            "deckLeft": len(self.deck),
+            "current": cur,
+            "pendingSlot": self.pending_slot,
+            "challenges": self.challenges,
+            "passed": sorted(self.passed),
+            "waiting": self.other_teams_waiting() if self.phase == "challenge" else [],
+            "result": self.result,
+            "winner": self.winner,
+            "log": self.log,
+            "lan": share_url(),
+            "buyCost": BUY_COST,
+            "maxCoins": MAX_COINS,
+        }
+
+
+def run_import(room, url, csv_text):
+    try:
+        if csv_text:
+            items = rows_from_csv(csv_text)
+            label = "CSV"
+        else:
+            kind, sid = parse_spotify_ref(url)
+            if not kind:
+                raise ValueError("Dat lijkt geen Spotify-link (playlist, album of nummer)")
+            if kind == "track":
+                items, label = [{"id": sid}], "nummer"
+            else:
+                items, label = ids_from_collection(kind, sid)
+        with room.lock:
+            known = {x["id"] for x in room.tracks if x.get("id")}
+            room.imports.update(total=len(items), message="%d nummers uit %s ophalen…" % (len(items), label))
+            room.changed()
+
+        def enrich(item):
+            if item.get("id") and item["id"] not in known:
+                try:
+                    full = fetch_track(item["id"])
+                    if item.get("year"):          # jaartal uit CSV heeft voorrang
+                        full["year"] = item["year"]
+                    full["preview"] = full["preview"] or item.get("preview")
+                    return full
+                except Exception:
+                    if item.get("title") and item.get("year"):
+                        return dict(item, preview=item.get("preview"), cover=None)
+                    return None
+            if not item.get("id"):
+                return {"id": None, "title": item["title"], "artist": item.get("artist") or "?",
+                        "year": item["year"], "preview": None, "cover": None}
+            return None  # al aanwezig
+
+        added = 0
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            for res in pool.map(enrich, items):
+                with room.lock:
+                    room.imports["done"] += 1
+                    if res and (not res.get("id") or res["id"] not in known):
+                        room.tracks.append(res)
+                        if res.get("id"):
+                            known.add(res["id"])
+                        added += 1
+                    if room.imports["done"] % 5 == 0 or room.imports["done"] == len(items):
+                        room.changed()
+        with room.lock:
+            note = "" if len(items) < 100 or csv_text else " (Spotify toont max. 100 nummers per playlist-link; gebruik een CSV-export voor grotere lijsten)"
+            room.imports.update(busy=False, message="%d nummers toegevoegd%s." % (added, note))
+            room.changed()
+    except Exception as e:  # noqa
+        with room.lock:
+            room.imports.update(busy=False, message="", error="Importeren mislukt: %s" % e)
+            room.changed()
+
+
+def new_code():
+    letters = "ABCDEFGHJKLMNPQRSTUVWXYZ"
+    while True:
+        code = "".join(random.choice(letters) for _ in range(4))
+        if code not in rooms:
+            return code
+
+
+def cleanup_loop():
+    last_clean = time.time()
+    while True:
+        time.sleep(15)
+        now = time.time()
+        for r in list(rooms.values()):
+            with r.lock:
+                online = tuple(sorted(k for k, p in r.players.items() if now - p.get("seen", 0) < ONLINE_WINDOW or p["online"]))
+                if online != getattr(r, "_online", None):
+                    r._online = online
+                    r.version += 1
+                    r.cond.notify_all()
+        if now - last_clean < 600:
+            continue
+        last_clean = now
+        with rooms_lock:
+            for code in [c for c, r in rooms.items() if now - r.touched > ROOM_TTL]:
+                del rooms[code]
+
+
+# --------------------------------------------------------------------------
+# HTTP
+# --------------------------------------------------------------------------
+
+MIME = {".html": "text/html; charset=utf-8", ".js": "application/javascript", ".css": "text/css",
+        ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon"}
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "Lotster/1.0"
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, fmt, *args):
+        pass
+
+    def send_json(self, obj, status=200):
+        body = json.dumps(obj).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def read_json(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 5 * 1024 * 1024:
+            raise GameError("Bestand is te groot")
+        return json.loads(self.rfile.read(n) or b"{}")
+
+    def do_GET(self):
+        path = self.path.split("?", 1)[0]
+        if path == "/api/events":
+            return self.events()
+        if path == "/api/state":
+            return self.long_poll()
+        if path == "/" or not path.startswith("/api"):
+            fname = "index.html" if path in ("/", "") or "." not in path else path.lstrip("/")
+            full = os.path.normpath(os.path.join(STATIC, fname))
+            if not full.startswith(STATIC) or not os.path.isfile(full):
+                full = os.path.join(STATIC, "index.html")
+            with open(full, "rb") as f:
+                data = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", MIME.get(os.path.splitext(full)[1], "application/octet-stream"))
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        self.send_json({"error": "Niet gevonden"}, 404)
+
+    def do_POST(self):
+        try:
+            data = self.read_json()
+            path = self.path.split("?", 1)[0]
+            if path == "/api/create":
+                check_password(data)
+                name = (data.get("name") or "").strip()[:20] or "Host"
+                pid = uuid.uuid4().hex
+                with rooms_lock:
+                    code = new_code()
+                    rooms[code] = Room(code, pid, name)
+                return self.send_json({"code": code, "pid": pid})
+            if path == "/api/join":
+                code = (data.get("code") or "").strip().upper()
+                name = (data.get("name") or "").strip()[:20]
+                room = rooms.get(code)
+                if not room:
+                    raise GameError("Room %s bestaat niet" % code)
+                with room.lock:
+                    pid = data.get("pid")
+                    if pid in room.players:
+                        if name:
+                            room.players[pid]["name"] = name
+                    else:
+                        check_password(data)
+                        if not name:
+                            raise GameError("Vul je naam in")
+                        pid = uuid.uuid4().hex
+                        room.players[pid] = {"name": name, "team": None, "online": 0}
+                    room.changed()
+                return self.send_json({"code": code, "pid": pid})
+            if path == "/api/action":
+                room = rooms.get((data.get("code") or "").upper())
+                if not room:
+                    raise GameError("Room bestaat niet meer")
+                with room.lock:
+                    room.action(data.get("pid"), data)
+                    room.changed()
+                return self.send_json({"ok": True})
+            self.send_json({"error": "Niet gevonden"}, 404)
+        except GameError as e:
+            self.send_json({"error": str(e)}, 400)
+        except Exception as e:  # noqa
+            self.send_json({"error": "Serverfout: %s" % e}, 500)
+
+    def long_poll(self):
+        """Wacht (max 20 s) tot de room verandert en stuur dan de nieuwe stand. Werkt door elke proxy/tunnel."""
+        from urllib.parse import parse_qs, urlparse
+        q = parse_qs(urlparse(self.path).query)
+        code = (q.get("code") or [""])[0].upper()
+        pid = (q.get("pid") or [""])[0]
+        try:
+            seen = int((q.get("v") or ["-1"])[0])
+        except ValueError:
+            seen = -1
+        room = rooms.get(code)
+        if not room or pid not in room.players:
+            return self.send_json({"error": "gone"}, 404)
+        deadline = time.time() + 20
+        with room.lock:
+            p = room.players[pid]
+            was_offline = time.time() - p.get("seen", 0) > ONLINE_WINDOW
+            p["seen"] = time.time()
+            if was_offline:
+                room.changed()
+            while room.version == seen and pid in room.players and rooms.get(code) is room:
+                left = deadline - time.time()
+                if left <= 0:
+                    break
+                room.cond.wait(timeout=left)
+            if pid not in room.players or rooms.get(code) is not room:
+                payload = None
+            else:
+                room.players[pid]["seen"] = time.time()
+                payload = room.view(pid)
+        if payload is None:
+            return self.send_json({"error": "gone"}, 404)
+        self.send_json(payload)
+
+    def events(self):
+        from urllib.parse import parse_qs, urlparse
+        q = parse_qs(urlparse(self.path).query)
+        code = (q.get("code") or [""])[0].upper()
+        pid = (q.get("pid") or [""])[0]
+        room = rooms.get(code)
+        if not room or pid not in room.players:
+            return self.send_json({"error": "gone"}, 404)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("X-Accel-Buffering", "no")
+        self.send_header("Transfer-Encoding", "chunked")
+        self.send_header("Connection", "keep-alive")
+        self.end_headers()
+        self.close_connection = True
+
+        def chunk(data):
+            self.wfile.write(b"%x\r\n%s\r\n" % (len(data), data))
+            self.wfile.flush()
+
+        chunk(b": " + b" " * 2048 + b"\n\n")  # duwt proxybuffers direct leeg
+        with room.lock:
+            room.players[pid]["online"] += 1
+            room.changed()
+        seen = -1
+        try:
+            while True:
+                with room.lock:
+                    if room.version == seen:
+                        room.cond.wait(timeout=10)
+                    if pid not in room.players or rooms.get(code) is not room:
+                        chunk(b"event: gone\ndata: {}\n\n")
+                        return
+                    if room.version != seen:
+                        seen = room.version
+                        payload = json.dumps(room.view(pid))
+                    else:
+                        payload = None
+                if payload is not None:
+                    chunk(("data: %s\n\n" % payload).encode())
+                else:
+                    chunk(b": ping\n\n")
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            pass
+        finally:
+            with room.lock:
+                if pid in room.players:
+                    room.players[pid]["online"] = max(0, room.players[pid]["online"] - 1)
+                    room.changed()
+
+
+def lan_ip():
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("10.255.255.255", 1))
+        ip = s.getsockname()[0]
+        s.close()
+        return ip
+    except Exception:
+        return "127.0.0.1"
+
+
+LAN_URL = (os.environ.get("PUBLIC_URL") or os.environ.get("RENDER_EXTERNAL_URL")
+           or "http://%s:%d" % (lan_ip(), PORT))
+
+if __name__ == "__main__":
+    threading.Thread(target=cleanup_loop, daemon=True).start()
+    srv = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
+    srv.daemon_threads = True
+    print("Lotster draait!")
+    print("  Op deze computer:      http://localhost:%d" % PORT)
+    print("  Vrienden (zelfde wifi): http://%s:%d" % (lan_ip(), PORT))
+    print("Stoppen: Ctrl+C")
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass

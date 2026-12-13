@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a120c">
+<title>Lotster – raad het jaar</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐎</text></svg>">
+<style>
+:root{
+  /* stal & zadel: donker leer, room, karamel en messing */
+  --bg:#1a120c; --bg2:#22170f; --panel:#2a1d14; --line:#4a3424; --text:#f6ecdc; --muted:#bfa58a;
+  --accent:#d98b3a; --accent2:#a0522d; --ok:#8cc63f; --bad:#e0644f; --coin:#e8b64c;
+  --field:#140d08; --slab: Rockwell, "Rockwell Nova", "Roboto Slab", "Museo Slab", Georgia, serif;
+  --r:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: radial-gradient(1200px 600px at 10% -10%, #4a2a14 0%, transparent 60%),
+              radial-gradient(900px 500px at 110% 10%, #2c3520 0%, transparent 55%), var(--bg);
+  background-attachment: fixed;
+  color:var(--text); -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-weight:700;background:var(--line);transition:transform .08s, filter .15s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 6px 20px #d98b3a33;text-shadow:0 1px 0 #0004}
+button.ghost{background:transparent;border:1px solid var(--line)}
+button.coin{background:var(--coin);color:#3a2600}
+button.ok{background:var(--ok);color:#06331b}
+button.small{padding:6px 10px;font-size:13px;border-radius:9px}
+button.big{padding:16px 22px;font-size:18px;width:100%}
+input,select{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--accent2)}
+a{color:var(--coin)}
+h1,h2,h3,.code,.banner .who,.winner .big,.result,.card .y,.front .year{font-family:var(--slab)}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 14px 60px}
+.panel{background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:var(--r);padding:16px;backdrop-filter:blur(6px);
+  outline:1.5px dashed #8a643f55;outline-offset:-7px}  /* zadelsteek */
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:10px}
+.grow{flex:1}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+h1,h2,h3{margin:0}
+h2{font-size:18px;margin-bottom:10px}
+.logo{font-family:var(--slab);font-weight:900;letter-spacing:.06em;font-size:44px;line-height:1;display:inline-flex;align-items:center;gap:.25em;
+  background:linear-gradient(90deg,#f0c27a,#d98b3a,#b5652e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--field);border:1px solid var(--line);font-size:13px;font-weight:700}
+.code{font-size:40px;font-weight:900;letter-spacing:.18em;font-family:ui-monospace,Menlo,monospace}
+.logo svg{width:.8em;height:.8em;color:var(--coin);flex:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2e1f14;border:1px solid var(--accent);padding:12px 18px;border-radius:12px;z-index:50;max-width:90vw;box-shadow:0 10px 30px #0008;animation:pop .2s}
+@keyframes pop{from{transform:translate(-50%,10px);opacity:0}}
+
+/* home */
+.home{min-height:100vh;display:grid;place-items:center;padding:20px}
+.home .panel{width:min(440px,100%)}
+.divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:6px 0}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* lobby */
+.grid2{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:860px){.grid2{grid-template-columns:1fr 1.2fr}}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.team{border-radius:14px;padding:12px;border:2px solid var(--tc);background:color-mix(in srgb,var(--tc) 12%,var(--field))}
+.team .name{font-weight:800;color:var(--tc)}
+.team input{padding:6px 8px;font-weight:800;color:var(--tc)}
+.member{font-size:14px;display:flex;gap:6px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:#666;display:inline-block}
+.dot.on{background:var(--ok)}
+.tracks{max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.tracks table{width:100%;border-collapse:collapse;font-size:14px}
+.tracks td{padding:6px 8px;border-bottom:1px solid #3a2a1c;vertical-align:middle}
+.tracks td.y{width:84px}
+.tracks td.y input{padding:5px 6px;text-align:center}
+.tracks tr.noyear td{background:#ff5a5a18}
+.progress{height:8px;border-radius:8px;background:var(--field);overflow:hidden}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+
+/* game */
+.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.score{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;border:2px solid transparent;background:var(--field);font-weight:800;font-size:14px}
+.score.active{border-color:var(--tc);box-shadow:0 0 0 4px color-mix(in srgb,var(--tc) 25%,transparent)}
+.score .n{color:var(--tc)}
+.coins{color:var(--coin);letter-spacing:-2px}
+.banner{text-align:center;margin:8px 0 14px}
+.banner .who{font-size:26px;font-weight:900;color:var(--tc)}
+.stage{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+@media(min-width:900px){.stage{grid-template-columns:300px 1fr}}
+.mystery{perspective:1000px;margin:0 auto;width:240px;height:300px}
+.mcard{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.mcard.flipped{transform:rotateY(180deg)}
+.mcard.flipin{animation:flipin .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes flipin{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+.face{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;overflow:hidden;box-shadow:0 20px 50px #0009}
+.back{background:repeating-linear-gradient(45deg,#3a2718 0 12px,#33221a 12px 24px);border:3px solid var(--tc);
+  outline:2px dashed #e8b64c44;outline-offset:-12px}
+.back .shoe{position:absolute;bottom:16px;width:34px;height:34px;color:#e8b64c55}
+.back .q{font-size:110px;font-weight:900;color:var(--tc);text-shadow:0 6px 30px color-mix(in srgb,var(--tc) 60%,transparent)}
+.front{transform:rotateY(180deg);background:#111 center/cover no-repeat}
+.front:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#000a,#000c 60%,#000e)}
+.front>*{position:relative}
+.front .year{font-size:78px;font-weight:900;line-height:1}
+.front .title{font-size:20px;font-weight:800;margin-top:10px}
+.front .artist{color:#ddd;margin-top:4px}
+.eq{display:flex;gap:4px;align-items:flex-end;height:28px;margin-top:8px}
+.eq i{width:6px;background:var(--tc);border-radius:3px;animation:eq 1s infinite ease-in-out}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}.eq i:nth-child(5){animation-delay:-.45s}
+.eq.paused i{animation-play-state:paused}
+@keyframes eq{0%,100%{height:6px}50%{height:28px}}
+.player{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.player .bar{width:120px;height:6px;background:var(--field);border-radius:6px;overflow:hidden}
+.player .bar>div{height:100%;background:var(--accent)}
+
+.tl-wrap{overflow-x:auto;padding:8px 4px 14px;scroll-behavior:smooth}
+.tl{display:flex;align-items:center;gap:0;min-height:150px;width:max-content;padding:0 6px}
+.card{width:104px;height:136px;border-radius:14px;padding:8px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;
+  background:hsl(var(--h),42%,27%);border:1px solid hsl(var(--h),45%,45%);box-shadow:0 6px 16px #0006;flex:none}
+.card .y{font-size:28px;font-weight:900}
+.card .t{font-size:11.5px;font-weight:800;line-height:1.15;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .a{font-size:10.5px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.new{outline:3px solid var(--ok);animation:glow 1.2s 2}
+@keyframes glow{50%{box-shadow:0 0 30px var(--ok)}}
+.slot{flex:none;width:30px;height:136px;margin:0 3px;border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative;transition:width .2s}
+.slot.click{cursor:pointer;border:2px dashed #ffffff33}
+.slot.click:hover{border-color:#fff8;background:#ffffff0d}
+.slot.click:after{content:"+";font-size:20px;color:#ffffff66;font-weight:800}
+.slot.pick{width:104px;border:3px solid var(--tc);background:repeating-linear-gradient(45deg,#3a2718 0 10px,#33221a 10px 20px)}
+.slot.pick:after{content:"?";font-size:46px;color:var(--tc);font-weight:900}
+.slot.chal{width:78px;border:3px dashed var(--cc);background:color-mix(in srgb,var(--cc) 15%,transparent)}
+.slot.chal:after{content:"✋";font-size:28px}
+.slot.mine{border-style:solid}
+.slot .lbl{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:800;color:var(--cc)}
+.slot.pick .lbl{color:var(--tc)}
+.slot.right{box-shadow:0 0 0 3px var(--ok)}
+.slot.wrong{opacity:.6}
+.actions{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.result{font-size:20px;font-weight:900;text-align:center;padding:12px;border-radius:14px}
+.result.good{background:#3ddc8422;color:var(--ok)}
+.result.badr{background:#ff5a5a22;color:#ff9b9b}
+.others details{border-top:1px solid var(--line);padding:8px 0}
+.others summary{cursor:pointer;font-weight:800;color:var(--tc)}
+.others .tl{min-height:0}
+.others .card{width:78px;height:100px}
+.others .card .y{font-size:20px}
+.others .card .t{font-size:10px}
+.log{font-size:13px;color:var(--muted);display:flex;flex-direction:column-reverse;gap:4px;max-height:140px;overflow:auto}
+.winner{text-align:center;padding:30px 10px}
+.winner .big{font-size:42px;font-weight:900;color:var(--tc)}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const app = document.getElementById('app');
+const KEY = 'tijdlijn-session';
+let sess = JSON.parse(localStorage.getItem(KEY) || 'null');
+let S = null, es = null;
+const ui = { chal: null, listen: null, startForce: false, flipRound: -1, open: {}, lastRound: -1, confettiFor: -1 };
+const audio = new Audio();
+audio.preload = 'auto';
+let audioSrc = null;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MODES = {
+  original: {label:'Original', desc:'Alleen de juiste plek op de tijdlijn. 2 muntjes; +1 muntje voor titel & artiest.', bonus:true},
+  pro: {label:'Pro', desc:'Juiste plek én titel en artiest noemen. 5 muntjes, geen extra muntjes verdienen.', name:true},
+  expert: {label:'Expert', desc:'Juiste plek, titel, artiest én het exacte jaartal noemen. 3 muntjes, geen extra muntjes.', name:true, year:true},
+  coop: {label:'Coöperatief', desc:'Iedereen samen één tijdlijn. 5 gezamenlijke muntjes, elke fout kost er één.', coop:true},
+};
+const mode = () => MODES[S.settings.mode] || MODES.original;
+const SHOE = `<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(180 32 32)"><path d="M15 56 L11 31 A21 21 0 0 1 53 31 L49 56" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></g><g fill="var(--bg)"><circle cx="13" cy="26" r="1.8"/><circle cx="15" cy="38" r="1.8"/><circle cx="51" cy="26" r="1.8"/><circle cx="49" cy="38" r="1.8"/></g></svg>`;
+const hue = y => ((y - 1950) * 5 % 360 + 360) % 360;
+
+function toast(msg){
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3800);
+}
+async function post(path, body){
+  const r = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({error:'Geen verbinding met de server'}));
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+async function act(type, extra = {}){
+  try { await post('/api/action', {code: sess.code, pid: sess.pid, type, ...extra}); return true; }
+  catch(e){ toast(e.message); return false; }
+}
+
+/* ---------- sessie ---------- */
+function saveSess(s){ sess = s; s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); }
+let pollId = 0;
+function connect(){ const my = ++pollId; poll(my); }
+async function poll(my){
+  let v = -1;
+  while (my === pollId && sess){
+    try {
+      const r = await fetch(`/api/state?code=${encodeURIComponent(sess.code)}&pid=${encodeURIComponent(sess.pid)}&v=${v}`, {cache: 'no-store'});
+      if (my !== pollId) return;
+      if (r.status === 404){ leave('Deze room bestaat niet meer (of je bent eruit gehaald).'); return; }
+      const j = await r.json();
+      if (j.version !== undefined){ v = j.version; S = j; render(); }
+    } catch (e) {
+      await new Promise(res => setTimeout(res, 2000));   // verbinding even weg: opnieuw proberen
+    }
+  }
+}
+async function revive(){
+  if (!sess) return;
+  try { const j = await post('/api/join', {code: sess.code, pid: sess.pid}); saveSess({...sess, pid: j.pid}); connect(); }
+  catch(e){
+    if (/bestaat niet/.test(e.message)) leave('Deze room bestaat niet meer.');
+    else setTimeout(revive, 3000);
+  }
+}
+function leave(msg){
+  pollId++; S = null;
+  if (sess && msg !== false) act('leave');
+  saveSess(null); audio.pause(); audioSrc = null;
+  history.replaceState(null, '', '/');
+  renderHome(); if (msg) toast(msg);
+}
+
+/* ---------- audio ---------- */
+function listening(){ return ui.listen ?? !!(S && S.me.host); }
+function syncAudio(){
+  const src = S && S.current && S.phase !== 'lobby' ? S.current.preview : null;
+  if (src !== audioSrc){
+    audioSrc = src;
+    if (src){ audio.src = src; audio.currentTime = 0; if (listening()) audio.play().catch(() => {}); }
+    else { audio.pause(); audio.removeAttribute('src'); }
+  }
+}
+function togglePlay(){
+  if (!audioSrc) return;
+  if (audio.paused){ ui.listen = true; audio.play().catch(() => toast('Tik nog een keer op afspelen')); }
+  else { audio.pause(); }
+  render();
+}
+['play','pause','ended'].forEach(ev => audio.addEventListener(ev, () => S && render()));
+audio.addEventListener('timeupdate', () => {
+  const b = document.querySelector('.player .bar>div');
+  if (b && audio.duration) b.style.width = (audio.currentTime / audio.duration * 100) + '%';
+});
+
+/* ---------- render ---------- */
+function render(){
+  if (!S) return renderHome();
+  // focus + scroll bewaren
+  const f = document.activeElement, fid = f && f.dataset && f.dataset.k;
+  const sel = fid && f.selectionStart != null ? [f.selectionStart, f.selectionEnd] : null;
+  const scrolls = {}; document.querySelectorAll('[data-scroll]').forEach(el => scrolls[el.dataset.scroll] = [el.scrollLeft, el.scrollTop]);
+  syncAudio();
+  if (S.round !== ui.lastRound){ ui.chal = null; ui.lastRound = S.round; }
+  app.innerHTML = S.phase === 'lobby' ? lobbyHTML() : gameHTML();
+  document.querySelectorAll('[data-scroll]').forEach(el => { const s = scrolls[el.dataset.scroll]; if (s){ el.scrollLeft = s[0]; el.scrollTop = s[1]; } });
+  if (fid){ const el = document.querySelector(`[data-k="${fid}"]`); if (el){ el.focus(); if (sel) try{ el.setSelectionRange(...sel); }catch(_){} } }
+  // scroll naar gekozen plek
+  const pick = document.querySelector('.main-tl .slot.pick, .main-tl .card.new');
+  if (pick && !scrolls['main']) pick.scrollIntoView({block:'nearest', inline:'center'});
+  if (S.phase === 'ended' && S.winner !== null && ui.confettiFor !== S.round){ ui.confettiFor = S.round; confetti(); }
+}
+
+function renderHome(){
+  const code = new URLSearchParams(location.search).get('code') || '';
+  const name = localStorage.getItem('tijdlijn-name') || '';
+  app.innerHTML = `
+  <div class="home"><div class="panel col" style="gap:14px">
+    <div style="text-align:center"><div class="logo">${SHOE}LOTSTER</div>
+      <div class="muted" style="margin-top:6px">Raad het jaar en galoppeer door de tijd. Met je eigen Spotify-playlist.</div></div>
+    <input id="name" placeholder="Jouw naam" maxlength="20" value="${esc(name)}">
+    <input id="pw" type="password" placeholder="Groepswachtwoord" autocomplete="current-password" value="${esc(localStorage.getItem('lotster-pw') || '')}">
+    ${code ? '' : `<button class="primary big" onclick="createRoom()">🐴 Room maken</button><div class="divider">of doe mee</div>`}
+    <div class="row"><input id="code" class="grow code" style="font-size:22px;padding:10px;text-transform:uppercase;width:auto" placeholder="CODE" maxlength="4" value="${esc(code)}">
+      <button class="${code ? 'primary' : ''}" onclick="joinRoom()" style="min-width:120px">Join room</button></div>
+    ${code ? `<button class="ghost small" onclick="history.replaceState(null,'','/');renderHome()">Zelf een room maken</button>` : ''}
+  </div></div>`;
+  document.getElementById(code ? 'name' : 'name').focus();
+  document.getElementById('code').addEventListener('keydown', e => e.key === 'Enter' && joinRoom());
+}
+function getName(){
+  const n = document.getElementById('name').value.trim();
+  if (!n){ toast('Vul eerst je naam in'); document.getElementById('name').focus(); return null; }
+  localStorage.setItem('tijdlijn-name', n);
+  const pw = document.getElementById('pw').value.trim();
+  if (!pw){ toast('Vul het groepswachtwoord in'); document.getElementById('pw').focus(); return null; }
+  localStorage.setItem('lotster-pw', pw);
+  return n;
+}
+async function createRoom(){
+  const name = getName(); if (!name) return;
+  try { const j = await post('/api/create', {name, pw: localStorage.getItem('lotster-pw')}); saveSess(j); history.replaceState(null, '', '/?code=' + j.code); connect(); }
+  catch(e){ toast(e.message); }
+}
+async function joinRoom(){
+  const name = getName(); if (!name) return;
+  const code = document.getElementById('code').value.trim().toUpperCase();
+  if (code.length !== 4) return toast('De code heeft 4 letters');
+  try { const j = await post('/api/join', {code, name, pw: localStorage.getItem('lotster-pw')}); saveSess(j); history.replaceState(null, '', '/?code=' + j.code); connect(); }
+  catch(e){ toast(e.message); }
+}
+
+/* ---------- lobby ---------- */
+function lobbyHTML(){
+  const host = S.me.host, imp = S.imports;
+  const teams = S.teams.map((t, i) => {
+    const members = S.players.filter(p => p.team === i);
+    return `<div class="team" style="--tc:${t.color}">
+      ${host ? `<input data-k="tn${i}" value="${esc(t.name)}" maxlength="24" onchange="act('rename_team',{team:${i},name:this.value})">` : `<div class="name">${esc(t.name)}</div>`}
+      <div class="col" style="gap:4px;margin:10px 0;min-height:22px">
+        ${members.map(p => `<div class="member"><span class="dot ${p.online ? 'on' : ''}"></span>${esc(p.name)}${p.host ? ' 👑' : ''}</div>`).join('') || '<span class="muted small">nog niemand</span>'}
+      </div>
+      ${S.me.team === i ? '<span class="tag">✔ jouw team</span>' : `<button class="small" onclick="act('join_team',{team:${i}})">Kies dit team</button>`}
+    </div>`;
+  }).join('');
+  const loose = S.players.filter(p => p.team === null);
+  let hostPanel = '';
+  if (host){
+    const tracks = S.tracks || [];
+    const noPrev = tracks.filter(t => !t.preview).length;
+    const noYear = tracks.filter(t => !t.year).length;
+    hostPanel = `
+    <div class="panel col">
+      <h2>🎧 Playlist</h2>
+      <div class="row"><input data-k="url" id="url" class="grow" style="width:auto" placeholder="Plak een Spotify-playlist link (open.spotify.com/playlist/…)">
+        <button class="primary" ${imp.busy ? 'disabled' : ''} onclick="importUrl()">Toevoegen</button></div>
+      <div class="row small muted">
+        <label class="tag" style="cursor:pointer">📄 CSV uploaden<input type="file" accept=".csv,text/csv" style="display:none" onchange="importCsv(this)"></label>
+        <span>Voor playlists met meer dan 100 nummers: exporteer ze als CSV (bijv. met Exportify).</span>
+      </div>
+      ${imp.busy ? `<div class="small">${esc(imp.message)} ${imp.done}/${imp.total}</div><div class="progress"><div style="width:${imp.total ? imp.done / imp.total * 100 : 5}%"></div></div>` : ''}
+      ${!imp.busy && imp.message ? `<div class="small" style="color:var(--ok)">${esc(imp.message)}</div>` : ''}
+      ${imp.error ? `<div class="small" style="color:var(--bad)">${esc(imp.error)}</div>` : ''}
+      ${tracks.length ? `
+      <div class="row small"><b>${tracks.length} nummers</b>
+        ${noYear ? `<span style="color:var(--bad)">${noYear} zonder jaartal (worden overgeslagen)</span>` : ''}
+        ${noPrev ? `<span class="muted">${noPrev} zonder preview</span><button class="small ghost" onclick="act('remove_no_preview')">Verwijder die</button>` : ''}
+        <span class="grow"></span><button class="small ghost" onclick="confirm('Alle nummers verwijderen?') && act('clear_tracks')">Lijst leegmaken</button></div>
+      <div class="small muted">Tip: Spotify geeft soms het jaar van een remaster of verzamelalbum. Pas het jaartal hieronder aan als het niet klopt.</div>
+      <div class="tracks" data-scroll="tracks"><table>${tracks.map((t, i) => `
+        <tr class="${t.year ? '' : 'noyear'}"><td class="y"><input data-k="y${i}" inputmode="numeric" maxlength="4" value="${t.year ?? ''}" onchange="act('edit_track',{index:${i},year:this.value})"></td>
+        <td><b>${esc(t.title)}</b><div class="muted small">${esc(t.artist)}</div></td>
+        <td title="${t.preview ? 'Preview beschikbaar' : 'Geen preview'}">${t.preview ? '🔊' : '🔇'}</td>
+        <td><button class="small ghost" onclick="act('remove_track',{index:${i}})">✕</button></td></tr>`).join('')}
+      </table></div>` : ''}
+    </div>
+    <div class="panel col">
+      <h2>⚙️ Instellingen</h2>
+      <label class="small">Spelvariant<select data-k="sm" onchange="saveSettings(true)" id="s-mode">${Object.entries(MODES).map(([k, m]) => `<option value="${k}" ${k === S.settings.mode ? 'selected' : ''}>${m.label}</option>`).join('')}</select></label>
+      <div class="small muted">${esc(mode().desc)}</div>
+      <div class="row">
+        <label class="grow small" ${mode().coop ? 'style="display:none"' : ''}>Aantal teams<select data-k="st" onchange="saveSettings()" id="s-teams">${[2,3,4,5,6].map(n => `<option ${n === S.settings.teams ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        <label class="grow small">Kaarten om te winnen<select data-k="sw" onchange="saveSettings()" id="s-win">${[5,6,7,8,9,10,12,15,20].map(n => `<option ${n === S.settings.win ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        <label class="grow small">Muntjes bij start<select data-k="sc" onchange="saveSettings()" id="s-coins">${[0,1,2,3,4,5].map(n => `<option ${n === S.settings.coins ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      </div>
+      <button class="primary big" onclick="startGame()" ${imp.busy ? 'disabled' : ''}>▶ Start het spel</button>
+    </div>`;
+  }
+  return `<div class="wrap col" style="gap:14px">
+    <div class="row"><div class="logo" style="font-size:28px">${SHOE}LOTSTER</div><span class="grow"></span>
+      <button class="small ghost" onclick="confirm('Room verlaten?') && leave(false)">Verlaten</button></div>
+    <div class="grid2">
+      <div class="col" style="gap:14px">
+        <div class="panel" style="text-align:center">
+          <div class="muted small">Room-code</div>
+          <div class="code">${esc(S.code)}</div>
+          <div class="small muted">Vrienden openen <b style="color:var(--text)">${esc(/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname) ? S.lan : location.origin)}</b> en vullen deze code in bij <b>Join room</b>.</div>
+        </div>
+        <div class="panel"><div class="row" style="margin-bottom:10px"><h2 style="margin:0" class="grow">👥 Teams (${S.teams.length}/6)</h2>
+          ${S.me.host && S.settings.mode !== 'coop' ? `${S.teams.length > 2 ? `<button class="small ghost" onclick="setTeams(${S.teams.length - 1})">− Team</button>` : ''}
+          ${S.teams.length < 6 ? `<button class="small primary" onclick="setTeams(${S.teams.length + 1})">+ Team toevoegen</button>` : ''}` : ''}</div>
+          <div class="teams">${teams}</div>
+          ${loose.length ? `<div class="small muted" style="margin-top:10px">Nog geen team: ${loose.map(p => esc(p.name)).join(', ')}</div>` : ''}
+        </div>
+        ${host ? '' : `<div class="panel" style="text-align:center"><div style="font-size:30px">🐎</div><b>Wachten tot ${esc(S.hostName)} het spel start…</b>
+          <div class="muted small">${S.trackCount} nummers in de playlist</div></div>`}
+        ${rulesHTML()}
+      </div>
+      <div class="col" style="gap:14px">${hostPanel}</div>
+    </div></div>`;
+}
+function rulesHTML(){
+  return `<details class="panel small"><summary style="cursor:pointer;font-weight:800">📖 Spelregels</summary>
+  <ol style="padding-left:18px;line-height:1.55">
+    <li><b>Variant: ${esc(mode().label)}</b>. ${esc(mode().desc)}</li>
+    <li>Speel alleen of in teams (een team van 1 persoon kan ook). Elk team begint met één open kaart op de tijdlijn en ${S.settings.coins} muntjes.</li>
+    <li>Het team dat aan de beurt is hoort een nummer (kaart ligt dicht) en kiest waar hij op de tijdlijn hoort: ervoor, erna of ertussen.</li>
+    <li>Na het vastzetten mogen andere teams <b>bezwaar</b> maken: dat kost 1 muntje en je kiest een andere plek.</li>
+    <li>Dan wordt de kaart omgedraaid. Goed? Het team houdt de kaart. Fout? Het team met het juiste bezwaar pakt de kaart voor de eigen tijdlijn.</li>
+    <li>Muntjes (max ${S.maxCoins}): 1 muntje = nummer overslaan, 1 muntje = bezwaar maken, ${S.buyCost} muntjes = kaart kopen. In Original verdien je +1 muntje door titel én artiest te noemen, ook als de plek fout was.</li>
+    <li>Hetzelfde jaartal? Dan mag de kaart er direct voor of direct achter.</li>
+    <li>Wie als eerste ${S.settings.win} kaarten heeft, wint!</li>
+  </ol></details>`;
+}
+function importUrl(){
+  const v = document.getElementById('url').value.trim();
+  if (!v) return toast('Plak eerst een Spotify-link');
+  act('import', {url: v}).then(ok => { if (ok) document.getElementById('url').value = ''; });
+}
+function importCsv(input){
+  const f = input.files[0]; if (!f) return;
+  const r = new FileReader(); r.onload = () => act('import', {csv: r.result}); r.readAsText(f);
+}
+function setTeams(n){ act('settings', {teams: n}); }
+function saveSettings(modeChanged){
+  const extra = {mode: document.getElementById('s-mode').value};
+  if (modeChanged) return act('settings', extra);
+  act('settings', {...extra, teams: +document.getElementById('s-teams').value, win: +document.getElementById('s-win').value, coins: +document.getElementById('s-coins').value});
+}
+async function startGame(){
+  try { await post('/api/action', {code: sess.code, pid: sess.pid, type: 'start', force: ui.startForce}); ui.startForce = false; ui.listen = true; audio.play().catch(() => {}); }
+  catch(e){ toast(e.message); if (/nogmaals/.test(e.message)) ui.startForce = true; }
+}
+
+/* ---------- spel ---------- */
+function canActive(){ return S.me.team === S.turn || (S.me.host && S.activeEmpty); }
+function myChallengeState(){
+  const t = S.me.team;
+  if (S.phase !== 'challenge' || t === null || t === S.turn) return null;
+  if (S.challenges.some(c => c.team === t)) return 'done';
+  if (S.passed.includes(t)) return 'passed';
+  if (S.teams[t].coins < 1) return 'broke';
+  return 'can';
+}
+function cardHTML(c, cls = ''){
+  return `<div class="card ${cls}" style="--h:${hue(c.year)}"><div class="y">${c.year}</div><div class="t">${esc(c.title)}</div><div class="a">${esc(c.artist)}</div></div>`;
+}
+function timelineHTML(ti){
+  const team = S.teams[ti], cards = team.cards, active = ti === S.turn, ph = S.phase;
+  const mcs = myChallengeState();
+  const cur = S.current || {};
+  let out = '';
+  const n = cards.length;
+  for (let k = 0; k <= n; k++){
+    if (active && (ph === 'placing' || ph === 'challenge')){
+      const ch = S.challenges.find(c => c.slot === k);
+      let cls = 'slot', style = '', lbl = '', click = '';
+      if (S.pendingSlot === k){ cls += ' pick'; lbl = esc(team.name); }
+      else if (ch){ const ct = S.teams[ch.team]; cls += ' chal' + (ch.team === S.me.team ? ' mine' : ''); style = `--cc:${ct.color}`; lbl = 'bezwaar ' + esc(ct.name); }
+      else if (ph === 'challenge' && mcs === 'can' && ui.chal === k){ cls += ' chal mine'; style = `--cc:${S.teams[S.me.team].color}`; lbl = 'jouw bezwaar?'; click = `ui.chal=${k};render()`; }
+      if (ph === 'placing' && canActive() && S.pendingSlot !== k){ cls += ' click'; click = `act('place',{slot:${k}})`; }
+      if (ph === 'challenge' && mcs === 'can' && S.pendingSlot !== k && !ch && ui.chal !== k){ cls += ' click'; click = `ui.chal=${k};render()`; }
+      out += `<div class="${cls}" style="${style}" ${click ? `onclick="${click}"` : ''}>${lbl ? `<span class="lbl">${lbl}</span>` : ''}</div>`;
+    } else {
+      out += `<div class="slot" style="width:8px"></div>`;
+    }
+    if (k < n){
+      const c = cards[k];
+      const isNew = (ph === 'reveal' || ph === 'ended') && S.result && S.result.taker === ti && c.title === cur.title && c.year === cur.year;
+      out += cardHTML(c, isNew ? 'new' : '');
+    }
+  }
+  return `<div class="tl">${out}</div>`;
+}
+function scoreboard(){
+  return S.teams.map((t, i) => `<div class="score ${i === S.turn && S.phase !== 'ended' ? 'active' : ''}" style="--tc:${t.color}">
+    <span class="n">${esc(t.name)}</span><span>🃏 ${t.cards.length}/${S.settings.win}</span>
+    <span class="coins" title="${t.coins} muntjes">${'🪙'.repeat(t.coins) || '<span class="muted" style="letter-spacing:0">0 🪙</span>'}</span>
+    ${S.me.team === i ? '<span class="tag" style="padding:1px 7px">jij</span>' : ''}</div>`).join('');
+}
+function mysteryHTML(){
+  const at = S.teams[S.turn], cur = S.current || {};
+  const shown = S.phase === 'reveal' || S.phase === 'ended';
+  let flipCls = '';
+  if (shown){ flipCls = ui.flipRound === S.round ? 'flipped' : 'flipin flipped'; ui.flipRound = S.round; }
+  const playing = !audio.paused;
+  return `<div class="mystery" style="--tc:${at.color}"><div class="mcard ${flipCls}">
+      <div class="face back"><div class="q">?</div><span class="shoe">${SHOE}</span><div class="eq ${playing ? '' : 'paused'}"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="muted small" style="margin-top:10px">Ronde ${S.round} · nog ${S.deckLeft} kaarten</div></div>
+      <div class="face front" style="${cur.cover ? `background-image:url('${esc(cur.cover)}')` : `background:hsl(${hue(cur.year || 1990)},60%,28%)`}">
+        <div class="year">${esc(cur.year ?? '')}</div><div class="title">${esc(cur.title ?? '')}</div><div class="artist">${esc(cur.artist ?? '')}</div>
+        ${cur.id ? `<a class="small" style="margin-top:12px" target="_blank" rel="noopener" href="https://open.spotify.com/track/${esc(cur.id)}">Open in Spotify ↗</a>` : ''}
+      </div></div></div>
+    <div class="player">
+      ${cur.preview ? `<button class="${playing ? '' : 'primary'}" onclick="togglePlay()">${playing ? '⏸ Pauze' : '▶ Afspelen'}</button><div class="bar"><div style="width:${audio.duration ? audio.currentTime / audio.duration * 100 : 0}%"></div></div>`
+        : `<span class="small muted">Geen preview voor dit nummer.</span>${S.me.host && cur.id ? '' : ''}`}
+    </div>
+    ${!cur.preview && S.me.host && !shown ? `<div class="small muted" style="text-align:center;margin-top:6px">Host: zoek het nummer zelf op (niet kijken!) of sla over via Host-opties.</div>` : ''}`;
+}
+function actionsHTML(){
+  const at = S.teams[S.turn], mine = canActive(), myTeamActive = S.me.team === S.turn;
+  const mcs = myChallengeState();
+  const others = S.teams.filter((t, i) => i !== S.turn);
+  if (S.phase === 'placing'){
+    if (mine) return `<div class="actions">
+      <div class="small muted" style="text-align:center">${S.pendingSlot === null ? 'Tik op een <b>+</b> om de kaart op jullie tijdlijn te leggen.' : 'Goed zo? Zet hem vast. Je kunt nog verschuiven.'}</div>
+      <button class="primary big" ${S.pendingSlot === null ? 'disabled' : ''} onclick="act('lock')">✔ Vastzetten</button>
+      ${!mode().coop && at.coins >= 1 ? `<button class="ghost" onclick="confirm('1 muntje inleveren om dit nummer over te slaan?') && act('skip')">⏭ Nummer overslaan (1 🪙)</button>` : ''}
+      ${!mode().coop && at.coins >= S.buyCost ? `<button class="coin" onclick="confirm('${S.buyCost} muntjes inleveren en deze kaart zeker krijgen?') && act('buy')">🪙 Kaart kopen (${S.buyCost} muntjes)</button>` : ''}
+      ${!myTeamActive ? '<div class="small muted" style="text-align:center">(Dit team heeft geen spelers, dus jij als host speelt voor ze.)</div>' : ''}</div>`;
+    return `<div class="actions"><div style="text-align:center"><b style="color:${at.color}">${esc(at.name)}</b> denkt na… 🤔<div class="small muted">Luister mee en bedenk of je bezwaar wilt maken!</div></div></div>`;
+  }
+  if (S.phase === 'challenge'){
+    let mid = '';
+    if (mcs === 'can'){
+      mid = `<div style="text-align:center"><b>Bezwaar?</b> Denk je dat ${esc(at.name)} fout zit? Tik op een andere plek en gooi een muntje in.</div>
+        <div class="row"><button class="coin grow" ${ui.chal === null ? 'disabled' : ''} onclick="act('challenge',{slot:ui.chal}).then(()=>{ui.chal=null})">✋ BEZWAAR! (1 🪙)</button>
+        <button class="ghost grow" onclick="act('pass')">Geen bezwaar</button></div>`;
+    } else if (mcs === 'done') mid = `<div style="text-align:center">✋ Jullie bezwaar staat! Spannend…</div>`;
+    else if (mcs === 'passed') mid = `<div style="text-align:center" class="muted">Jullie maken geen bezwaar.</div>`;
+    else if (mcs === 'broke') mid = `<div style="text-align:center" class="muted">Geen muntjes meer om bezwaar te maken.</div>`;
+    const waiting = S.waiting.map(i => `<b style="color:${S.teams[i].color}">${esc(S.teams[i].name)}</b>`).join(', ');
+    return `<div class="actions">${mid}
+      ${waiting ? `<div class="small muted" style="text-align:center">Wachten op: ${waiting}</div>` : ''}
+      ${mine ? `<button class="primary big" onclick="act('reveal')">🔄 Omdraaien</button>` : ''}</div>`;
+  }
+  if (S.phase === 'reveal'){
+    const r = S.result || {};
+    let msg, cls;
+    if (r.verify){ msg = `🎯 Goede plek! Nu nog ${mode().year ? 'titel, artiest en het exacte jaartal' : 'titel en artiest'} noemen…`; cls = 'good'; }
+    else if (r.named_wrong){ msg = `❌ Goede plek, maar niet alles goed genoemd. De kaart wordt afgelegd.`; cls = 'badr'; }
+    else if (mode().coop && !r.correct){ msg = `❌ Fout! Dat kost een muntje (nog ${at.coins}).`; cls = 'badr'; }
+    else if (mode().coop && r.correct){ msg = `✅ Goed! De kaart komt op jullie tijdlijn.`; cls = 'good'; }
+    else if (r.bought){ msg = `🪙 ${esc(at.name)} kocht de kaart.`; cls = 'good'; }
+    else if (r.correct){ msg = `✅ Goed! ${esc(at.name)} houdt de kaart.`; cls = 'good'; }
+    else if (r.taker !== null && r.taker !== undefined){ msg = `✋ Fout… maar het bezwaar van ${esc(S.teams[r.taker].name)} klopte! Zij pakken de kaart.`; cls = 'badr'; }
+    else { msg = `❌ Helaas, fout. De kaart gaat weg.`; cls = 'badr'; }
+    return `<div class="actions"><div class="result ${cls}">${msg}</div>
+      ${mine && r.verify ? `<div class="row"><button class="ok grow" onclick="act('verify',{ok:true})">✔ Alles goed genoemd</button><button class="ghost grow" onclick="act('verify',{ok:false})">✘ Niet goed</button></div>` :
+        mine ? `${!mode().bonus ? '' : !r.bonus ? `<button class="coin" onclick="act('bonus')">🎤 Titel & artiest goed geraden: +1 🪙</button>` : `<div class="small" style="text-align:center;color:var(--coin)">+1 muntje gegeven 🪙</div>`}
+        <button class="primary big" onclick="act('next')">Volgende ronde ▶</button>` :
+        `<div class="small muted" style="text-align:center">${esc(at.name)} start de volgende ronde.</div>`}</div>`;
+  }
+  return '';
+}
+function gameHTML(){
+  if (S.phase === 'ended') return endedHTML();
+  const at = S.teams[S.turn];
+  const myTeam = S.me.team;
+  const others = S.teams.map((t, i) => i === S.turn ? '' : `
+    <details ${ui.open[i] ? 'open' : ''} ontoggle="ui.open[${i}]=this.open" style="--tc:${t.color}">
+      <summary>${esc(t.name)} · ${t.cards.length} kaarten${i === myTeam ? ' (jullie)' : ''}</summary>
+      <div class="tl-wrap" data-scroll="o${i}">${timelineHTML(i)}</div></details>`).join('');
+  const joinTeam = myTeam === null ? `<div class="panel row" style="margin-bottom:12px"><b>Kies je team:</b>${S.teams.map((t, i) => `<button class="small" style="background:${t.color};color:#111" onclick="act('join_team',{team:${i}})">${esc(t.name)}</button>`).join('')}</div>` : '';
+  return `<div class="wrap">
+    <div class="top">${scoreboard()}<span class="grow"></span><span class="tag">Room ${esc(S.code)}</span></div>
+    ${joinTeam}
+    <div class="banner" style="--tc:${at.color}"><div class="who">${esc(at.name)} is aan de beurt</div>
+      ${S.me.team === S.turn ? '<div class="tag" style="margin-top:6px">🎯 Jullie zijn aan de beurt!</div>' : ''}</div>
+    <div class="stage">
+      <div class="panel">${mysteryHTML()}</div>
+      <div class="col" style="gap:14px">
+        <div class="panel" style="--tc:${at.color}">
+          <h2 style="color:${at.color}">Tijdlijn van ${esc(at.name)}</h2>
+          <div class="tl-wrap main-tl" data-scroll="main">${timelineHTML(S.turn)}</div>
+          ${actionsHTML()}
+        </div>
+        <div class="panel others"><h2>Andere teams</h2>${others}</div>
+        <div class="panel"><h2>📜 Verloop</h2><div class="log">${S.log.map(l => `<div>${esc(l)}</div>`).join('')}</div></div>
+        ${hostToolsHTML()}
+      </div>
+    </div></div>`;
+}
+function hostToolsHTML(){
+  if (!S.me.host) return '';
+  return `<details class="panel small"><summary style="cursor:pointer;font-weight:800">👑 Host-opties</summary>
+    <div class="col" style="margin-top:10px">
+      ${S.teams.map((t, i) => `<div class="row"><b class="grow" style="color:${t.color}">${esc(t.name)}</b> ${t.coins} 🪙
+        <button class="small" onclick="act('give_coin',{team:${i},delta:-1})">−</button><button class="small" onclick="act('give_coin',{team:${i},delta:1})">+</button></div>`).join('')}
+      <label class="row"><input type="checkbox" style="width:auto" ${listening() ? 'checked' : ''} onchange="ui.listen=this.checked;this.checked?audio.play().catch(()=>{}):audio.pause()"> Muziek op dit apparaat</label>
+      <button class="ghost" onclick="confirm('Spel stoppen en terug naar de lobby?') && act('to_lobby')">⏹ Terug naar lobby</button>
+    </div></details>`;
+}
+function endedHTML(){
+  const lost = S.winner === null || S.winner === undefined;
+  const w = S.teams[S.winner] || S.teams[0];
+  const ranking = S.teams.map((t, i) => ({...t, i})).sort((a, b) => b.cards.length - a.cards.length);
+  return `<div class="wrap col" style="gap:14px">
+    <div class="top">${scoreboard()}</div>
+    <div class="panel winner" style="--tc:${w.color}"><div style="font-size:60px">${lost ? '💔' : '🏇'}</div><div class="big">${lost ? 'Helaas, verloren!' : mode().coop ? 'Samen gewonnen!' : esc(w.name) + ' wint!'}</div>
+      <div class="muted">${S.log.slice(-1).map(esc).join('')}</div>
+      ${S.current && S.current.title ? `<div class="small muted" style="margin-top:8px">Laatste kaart: ${esc(S.current.title)} – ${esc(S.current.artist)} (${S.current.year})</div>` : ''}
+      ${S.me.host ? `<div style="margin-top:16px"><button class="primary" onclick="act('to_lobby')">🔁 Nog een keer</button></div>` : '<div class="small muted" style="margin-top:16px">De host kan een nieuw spel starten.</div>'}
+    </div>
+    ${ranking.map(t => `<div class="panel" style="--tc:${t.color}"><h2 style="color:${t.color}">${esc(t.name)} · ${t.cards.length} kaarten</h2>
+      <div class="tl-wrap" data-scroll="e${t.i}"><div class="tl">${t.cards.map(c => cardHTML(c)).join('<div class="slot" style="width:8px"></div>')}</div></div></div>`).join('')}
+  </div>`;
+}
+function confetti(){
+  const box = document.createElement('div'); box.className = 'confetti';
+  for (let i = 0; i < 120; i++){
+    const p = document.createElement('i');
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.background = ['#e8b64c','#d98b3a','#a0522d','#f6ecdc','#8cc63f','#6b4a31'][Math.floor(Math.random() * 6)];
+    p.style.animationDuration = 2 + Math.random() * 3 + 's';
+    p.style.animationDelay = Math.random() * 1.5 + 's';
+    box.appendChild(p);
+  }
+  document.body.appendChild(box); setTimeout(() => box.remove(), 7000);
+}
+
+/* ---------- start ---------- */
+if (sess){
+  const urlCode = new URLSearchParams(location.search).get('code');
+  if (urlCode && urlCode.toUpperCase() !== sess.code){ saveSess(null); renderHome(); }
+  else { app.innerHTML = '<div class="home"><div class="muted">Verbinden…</div></div>'; connect(); }
+} else renderHome();
+</script>
+</body>
+</html>
