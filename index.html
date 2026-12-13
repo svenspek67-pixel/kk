@@ -23,7 +23,7 @@ body{
   background-attachment: fixed;
   color:var(--text); -webkit-font-smoothing:antialiased;
 }
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-weight:700;background:var(--line);transition:transform .08s, filter .15s}
 button:active{transform:scale(.97)}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -33,7 +33,7 @@ button.coin{background:var(--coin);color:#3a2600}
 button.ok{background:var(--ok);color:#06331b}
 button.small{padding:6px 10px;font-size:13px;border-radius:9px}
 button.big{padding:16px 22px;font-size:18px;width:100%}
-input,select{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;outline:none}
+input,select,textarea{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;outline:none}
 input:focus,select:focus{border-color:var(--accent2)}
 a{color:var(--coin)}
 h1,h2,h3,.code,.banner .who,.winner .big,.result,.card .y,.front .year{font-family:var(--slab)}
@@ -153,9 +153,15 @@ h2{font-size:18px;margin-bottom:10px}
 .winner{text-align:center;padding:30px 10px}
 .winner .big{font-size:42px;font-weight:900;color:var(--tc)}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-input,select{font-size:16px}  /* voorkomt inzoomen op iPhone */
+input,select,textarea{font-size:16px}  /* voorkomt inzoomen op iPhone */
 
 /* ---------- telefoon ---------- */
+.guess{display:flex;flex-direction:column;gap:8px;background:var(--field);border:1px dashed var(--line);border-radius:12px;padding:10px}
+.guess input{width:100%}
+.guessres{display:flex;flex-direction:column;gap:6px}
+.gline{display:flex;align-items:center;gap:10px;background:var(--field);border-radius:10px;padding:8px 10px;border-left:4px solid var(--line)}
+.gline.ok{border-left-color:var(--ok)} .gline.close{border-left-color:var(--coin)} .gline.no{border-left-color:#c0503a}
+.gline>span{font-size:20px}
 @media (max-width: 640px){
   .wrap{padding:10px 10px 40px}
   .top{flex-wrap:nowrap;overflow-x:auto;margin:0 -10px 8px;padding:2px 10px;scrollbar-width:none}
@@ -203,7 +209,7 @@ const app = document.getElementById('app');
 const KEY = 'tijdlijn-session';
 let sess = JSON.parse(localStorage.getItem(KEY) || 'null');
 let S = null, es = null;
-const ui = { chal: null, listen: null, startForce: false, flipRound: -1, open: {}, lastRound: -1, confettiFor: -1 };
+const ui = { guess: {}, guessT: 0, chal: null, listen: null, startForce: false, flipRound: -1, open: {}, lastRound: -1, confettiFor: -1 };
 /* Speler: gewone mp3-fragmenten (Spotify/Deezer/iTunes) of een onzichtbare YouTube-speler ("yt:<id>"). */
 const audio = (() => {
   const html = new Audio(); html.preload = 'auto';
@@ -361,7 +367,7 @@ function render(){
   const sel = fid && f.selectionStart != null ? [f.selectionStart, f.selectionEnd] : null;
   const scrolls = {}; document.querySelectorAll('[data-scroll]').forEach(el => scrolls[el.dataset.scroll] = [el.scrollLeft, el.scrollTop]);
   syncAudio();
-  if (S.round !== ui.lastRound){ ui.chal = null; ui.lastRound = S.round; }
+  if (S.round !== ui.lastRound){ ui.chal = null; ui.guess = {}; ui.guessT = 0; ui.lastRound = S.round; }
   app.innerHTML = S.phase === 'lobby' ? lobbyHTML() : gameHTML();
   document.querySelectorAll('[data-scroll]').forEach(el => { const s = scrolls[el.dataset.scroll]; if (s){ el.scrollLeft = s[0]; el.scrollTop = s[1]; } });
   if (fid){ const el = document.querySelector(`[data-k="${fid}"]`); if (el){ el.focus(); if (sel) try{ el.setSelectionRange(...sel); }catch(_){} } }
@@ -435,11 +441,12 @@ function lobbyHTML(){
     hostPanel = `
     <div class="panel col">
       <h2>🎧 Playlist</h2>
-      <div class="row"><input data-k="url" id="url" class="grow" style="width:auto" placeholder="Plak een Spotify-playlist link (open.spotify.com/playlist/…)">
-        <button class="primary" ${imp.busy ? 'disabled' : ''} onclick="importUrl()">Toevoegen</button></div>
+      <textarea data-k="url" id="url" rows="2" style="width:100%;resize:vertical" placeholder="Plak Spotify-links (playlist, album of nummer). Meerdere? Eén per regel." oninput="ui.url=this.value">${esc(ui.url || '')}</textarea>
+      <button class="primary" ${imp.busy ? 'disabled' : ''} onclick="importUrl()">➕ Toevoegen</button>
+      <div class="small muted">📦 <b>${tracks.length}</b> nummers in de stapel. Spotify geeft max. <b>100 per link</b>: voor 200 nummers plak je 2 playlists van 100 tegelijk, of upload je hele playlist als CSV (geen limiet).</div>
       <div class="row small muted">
         <label class="tag" style="cursor:pointer">📄 CSV uploaden<input type="file" accept=".csv,text/csv" style="display:none" onchange="importCsv(this)"></label>
-        <span>Voor playlists met meer dan 100 nummers: exporteer ze als CSV (bijv. met Exportify).</span>
+        <a href="https://exportify.net" target="_blank" rel="noopener" style="color:var(--accent)">CSV maken met Exportify ↗</a>
       </div>
       ${imp.busy ? `<div class="small">${esc(imp.message)} ${imp.done}/${imp.total}</div><div class="progress"><div style="width:${imp.total ? imp.done / imp.total * 100 : 5}%"></div></div>` : ''}
       ${!imp.busy && imp.message ? `<div class="small" style="color:var(--ok)">${esc(imp.message)}</div>` : ''}
@@ -501,7 +508,7 @@ function rulesHTML(){
     <li>Het team dat aan de beurt is hoort een nummer (kaart ligt dicht) en kiest waar hij op de tijdlijn hoort: ervoor, erna of ertussen.</li>
     <li>Na het vastzetten mogen andere teams <b>bezwaar</b> maken: dat kost 1 muntje en je kiest een andere plek.</li>
     <li>Dan wordt de kaart omgedraaid. Goed? Het team houdt de kaart. Fout? Het team met het juiste bezwaar pakt de kaart voor de eigen tijdlijn.</li>
-    <li>Muntjes (max ${S.maxCoins}): 1 muntje = nummer overslaan, 1 muntje = bezwaar maken, ${S.buyCost} muntjes = kaart kopen. In Original verdien je +1 muntje door titel én artiest te noemen, ook als de plek fout was.</li>
+    <li>Muntjes (max ${S.maxCoins}): 1 muntje = nummer overslaan, 1 muntje = bezwaar maken, ${S.buyCost} muntjes = kaart kopen. Typ bij het plaatsen artiest en titel in: in Original krijg je +1 muntje voor de artiest en +1 voor de titel (ook als de plek fout was). Kleine spelfouten mogen; de host kan een antwoord altijd toch goedkeuren.</li>
     <li>Hetzelfde jaartal? Dan mag de kaart er direct voor of direct achter.</li>
     <li>Wie als eerste ${S.settings.win} kaarten heeft, wint!</li>
   </ol></details>`;
@@ -509,7 +516,7 @@ function rulesHTML(){
 function importUrl(){
   const v = document.getElementById('url').value.trim();
   if (!v) return toast('Plak eerst een Spotify-link');
-  act('import', {url: v}).then(ok => { if (ok) document.getElementById('url').value = ''; });
+  act('import', {url: v}).then(ok => { if (ok){ ui.url = ''; const el = document.getElementById('url'); if (el) el.value = ''; } });
 }
 function importCsv(input){
   const f = input.files[0]; if (!f) return;
@@ -598,7 +605,8 @@ function actionsHTML(){
   if (S.phase === 'placing'){
     if (mine) return `<div class="actions">
       <div class="small muted" style="text-align:center">${S.pendingSlot === null ? 'Tik op een <b>+</b> om de kaart op jullie tijdlijn te leggen.' : 'Goed zo? Zet hem vast. Je kunt nog verschuiven.'}</div>
-      <button class="primary big" ${S.pendingSlot === null ? 'disabled' : ''} onclick="act('lock')">✔ Vastzetten</button>
+      ${guessFormHTML()}
+      <button class="primary big" ${S.pendingSlot === null ? 'disabled' : ''} onclick="lockGuess()">✔ Vastzetten</button>
       ${!mode().coop && at.coins >= 1 ? `<button class="ghost" onclick="ask('1 muntje inleveren om dit nummer over te slaan?', () => act('skip'))">⏭ Nummer overslaan (1 🪙)</button>` : ''}
       ${!mode().coop && at.coins >= S.buyCost ? `<button class="coin" onclick="ask('${S.buyCost} muntjes inleveren en deze kaart zeker krijgen?', () => act('buy'))">🪙 Kaart kopen (${S.buyCost} muntjes)</button>` : ''}
       ${!myTeamActive ? '<div class="small muted" style="text-align:center">(Dit team heeft geen spelers, dus jij als host speelt voor ze.)</div>' : ''}</div>`;
@@ -623,8 +631,7 @@ function actionsHTML(){
   if (S.phase === 'reveal'){
     const r = S.result || {};
     let msg, cls;
-    if (r.verify){ msg = `🎯 Goede plek! Nu nog ${mode().year ? 'titel, artiest en het exacte jaartal' : 'titel en artiest'} noemen…`; cls = 'good'; }
-    else if (r.named_wrong){ msg = `❌ Goede plek, maar niet alles goed genoemd. De kaart wordt afgelegd.`; cls = 'badr'; }
+    if (r.named_wrong){ msg = `❌ Goede plek, maar niet alles goed geraden. De kaart wordt afgelegd.`; cls = 'badr'; }
     else if (mode().coop && !r.correct){ msg = `❌ Fout! Dat kost een muntje (nog ${at.coins}).`; cls = 'badr'; }
     else if (mode().coop && r.correct){ msg = `✅ Goed! De kaart komt op jullie tijdlijn.`; cls = 'good'; }
     else if (r.bought){ msg = `🪙 ${esc(at.name)} kocht de kaart.`; cls = 'good'; }
@@ -632,12 +639,54 @@ function actionsHTML(){
     else if (r.taker !== null && r.taker !== undefined){ msg = `✋ Fout… maar het bezwaar van ${esc(S.teams[r.taker].name)} klopte! Zij pakken de kaart.`; cls = 'badr'; }
     else { msg = `❌ Helaas, fout. De kaart gaat weg.`; cls = 'badr'; }
     return `<div class="actions"><div class="result ${cls}">${msg}</div>
-      ${mine && r.verify ? `<div class="row"><button class="ok grow" onclick="act('verify',{ok:true})">✔ Alles goed genoemd</button><button class="ghost grow" onclick="act('verify',{ok:false})">✘ Niet goed</button></div>` :
-        mine ? `${!mode().bonus ? '' : !r.bonus ? `<button class="coin" onclick="act('bonus')">🎤 Titel & artiest goed geraden: +1 🪙</button>` : `<div class="small" style="text-align:center;color:var(--coin)">+1 muntje gegeven 🪙</div>`}
-        <button class="primary big" onclick="act('next')">Volgende ronde ▶</button>` :
+      ${guessResultHTML(r)}
+      ${mine ? `<button class="primary big" onclick="act('next')">Volgende ronde ▶</button>` :
         `<div class="small muted" style="text-align:center">${esc(at.name)} start de volgende ronde.</div>`}</div>`;
   }
   return '';
+}
+/* ---------- artiest & titel raden ---------- */
+function guessOn(){ return !mode().coop; }
+function guessVal(k){
+  if (Date.now() - ui.guessT < 4000 || !S.guessDraft) return ui.guess[k] || '';
+  return S.guessDraft[k] || '';
+}
+let guessTimer = null;
+function guessInput(k, v){
+  ['artist','title','year'].forEach(x => { if (!(x in ui.guess)) ui.guess[x] = guessVal(x); });
+  ui.guess[k] = v; ui.guessT = Date.now();
+  clearTimeout(guessTimer);
+  guessTimer = setTimeout(() => act('draft', {...ui.guess}), 350);
+}
+function lockGuess(){
+  clearTimeout(guessTimer);
+  const g = {}; ['artist','title','year'].forEach(k => { const el = document.querySelector(`[data-k="g-${k}"]`); g[k] = el ? el.value : ''; });
+  act('lock', g);
+}
+function guessFormHTML(){
+  if (!guessOn()) return '';
+  const need = mode().name;
+  const hint = need ? `Raad ${mode().year ? 'artiest, titel én het exacte jaartal' : 'artiest én titel'}, anders telt de kaart niet.`
+                    : `Optioneel: artiest goed = +1 🪙, titel goed = +1 🪙. Spelfouten mogen.`;
+  const inp = (k, ph, extra = '') => `<input data-k="g-${k}" placeholder="${ph}" value="${esc(guessVal(k))}" autocomplete="off" autocorrect="off" spellcheck="false" oninput="guessInput('${k}', this.value)" ${extra}>`;
+  return `<div class="guess"><div class="small muted">🎤 ${hint}</div>
+    ${inp('artist', 'Artiest')}${inp('title', 'Titel')}
+    ${mode().year ? inp('year', 'Jaartal', 'inputmode="numeric" maxlength="4"') : ''}</div>`;
+}
+function guessResultHTML(r){
+  const g = r.guess; if (!g || !guessOn() || r.bought) return '';
+  const tr = S.current || {};
+  const icon = { ok: '✅', close: '🟡', no: '❌', empty: '➖' };
+  const rows = [['artist', 'Artiest', tr.artist], ['title', 'Titel', tr.title]].concat(mode().year ? [['year', 'Jaartal', tr.year]] : []);
+  if (!mode().name && rows.every(([k]) => g[k + '_v'] === 'empty')) return '';
+  const line = ([k, label, real]) => {
+    const v = g[k + '_v'];
+    const fix = S.me.host && v !== 'ok' && v !== 'empty' ? `<button class="small ghost" onclick="act('approve',{what:'${k}'})">Toch goed</button>` : '';
+    return `<div class="gline ${v}"><span>${icon[v]}</span><div class="grow"><div class="small muted">${label}</div>
+      <div>${g[k] ? esc(g[k]) : '<i class="muted">niet ingevuld</i>'}${v !== 'ok' && real ? ` <span class="muted">→ ${esc(String(real))}</span>` : ''}</div></div>${fix}</div>`;
+  };
+  return `<div class="guessres">${rows.map(line).join('')}
+    ${r.coins_won ? `<div class="small" style="text-align:center;color:var(--coin)">+${r.coins_won} muntje${r.coins_won > 1 ? 's' : ''} 🪙</div>` : ''}</div>`;
 }
 function gameHTML(){
   if (S.phase === 'ended') return endedHTML();
