@@ -999,6 +999,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?", 1)[0]
+        # wie het oude adres (…onrender.com) opent, gaat door naar goonster.nl
+        host = (self.headers.get("Host") or "").split(":")[0].lower()
+        if CANONICAL and host.endswith(".onrender.com") and not path.startswith("/api/"):
+            self.send_response(301)
+            self.send_header("Location", CANONICAL + self.path)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         if path == "/api/events":
             return self.events()
         if path == "/api/state":
@@ -1175,8 +1183,9 @@ def lan_ip():
         return "127.0.0.1"
 
 
-LAN_URL = (os.environ.get("PUBLIC_URL") or os.environ.get("RENDER_EXTERNAL_URL")
-           or "http://%s:%d" % (lan_ip(), PORT))
+# Het vaste adres van Lotster online. Op Render is dat goonster.nl (aan te passen met PUBLIC_URL).
+CANONICAL = (os.environ.get("PUBLIC_URL") or ("https://goonster.nl" if os.environ.get("RENDER") else "")).rstrip("/")
+LAN_URL = CANONICAL or os.environ.get("RENDER_EXTERNAL_URL") or "http://%s:%d" % (lan_ip(), PORT)
 
 if __name__ == "__main__":
     threading.Thread(target=cleanup_loop, daemon=True).start()
