@@ -23,7 +23,7 @@ body{
   background-attachment: fixed;
   color:var(--text); -webkit-font-smoothing:antialiased;
 }
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-weight:700;background:var(--line);transition:transform .08s, filter .15s}
 button:active{transform:scale(.97)}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -33,7 +33,7 @@ button.coin{background:var(--coin);color:#3a2600}
 button.ok{background:var(--ok);color:#06331b}
 button.small{padding:6px 10px;font-size:13px;border-radius:9px}
 button.big{padding:16px 22px;font-size:18px;width:100%}
-input,select{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;outline:none}
+input,select,textarea{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;outline:none}
 input:focus,select:focus{border-color:var(--accent2)}
 a{color:var(--coin)}
 h1,h2,h3,.code,.banner .who,.winner .big,.result,.card .y,.front .year{font-family:var(--slab)}
@@ -153,7 +153,7 @@ h2{font-size:18px;margin-bottom:10px}
 .winner{text-align:center;padding:30px 10px}
 .winner .big{font-size:42px;font-weight:900;color:var(--tc)}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-input,select{font-size:16px}  /* voorkomt inzoomen op iPhone */
+input,select,textarea{font-size:16px}  /* voorkomt inzoomen op iPhone */
 
 /* ---------- telefoon ---------- */
 .guess{display:flex;flex-direction:column;gap:8px;background:var(--field);border:1px dashed var(--line);border-radius:12px;padding:10px}
@@ -441,11 +441,12 @@ function lobbyHTML(){
     hostPanel = `
     <div class="panel col">
       <h2>🎧 Playlist</h2>
-      <div class="row"><input data-k="url" id="url" class="grow" style="width:auto" placeholder="Plak een Spotify-playlist link (open.spotify.com/playlist/…)">
-        <button class="primary" ${imp.busy ? 'disabled' : ''} onclick="importUrl()">Toevoegen</button></div>
+      <textarea data-k="url" id="url" rows="2" style="width:100%;resize:vertical" placeholder="Plak Spotify-links (playlist, album of nummer). Meerdere? Eén per regel." oninput="ui.url=this.value">${esc(ui.url || '')}</textarea>
+      <button class="primary" ${imp.busy ? 'disabled' : ''} onclick="importUrl()">➕ Toevoegen</button>
+      <div class="small muted">📦 <b>${tracks.length}</b> nummers in de stapel. Spotify geeft max. <b>100 per link</b>: voor 200 nummers plak je 2 playlists van 100 tegelijk, of upload je hele playlist als CSV (geen limiet).</div>
       <div class="row small muted">
         <label class="tag" style="cursor:pointer">📄 CSV uploaden<input type="file" accept=".csv,text/csv" style="display:none" onchange="importCsv(this)"></label>
-        <span>Voor playlists met meer dan 100 nummers: exporteer ze als CSV (bijv. met Exportify).</span>
+        <a href="https://exportify.net" target="_blank" rel="noopener" style="color:var(--accent)">CSV maken met Exportify ↗</a>
       </div>
       ${imp.busy ? `<div class="small">${esc(imp.message)} ${imp.done}/${imp.total}</div><div class="progress"><div style="width:${imp.total ? imp.done / imp.total * 100 : 5}%"></div></div>` : ''}
       ${!imp.busy && imp.message ? `<div class="small" style="color:var(--ok)">${esc(imp.message)}</div>` : ''}
@@ -515,7 +516,7 @@ function rulesHTML(){
 function importUrl(){
   const v = document.getElementById('url').value.trim();
   if (!v) return toast('Plak eerst een Spotify-link');
-  act('import', {url: v}).then(ok => { if (ok) document.getElementById('url').value = ''; });
+  act('import', {url: v}).then(ok => { if (ok){ ui.url = ''; const el = document.getElementById('url'); if (el) el.value = ''; } });
 }
 function importCsv(input){
   const f = input.files[0]; if (!f) return;
