@@ -339,6 +339,10 @@ class Room:
     def mode(self):
         return MODES[self.settings["mode"]]
 
+    def emptiest_team(self):
+        counts = [sum(1 for p in self.players.values() if p["team"] == i) for i in range(len(self.teams))]
+        return counts.index(min(counts))
+
     def active_empty(self):
         return not any(p["team"] == self.turn for p in self.players.values())
 
@@ -529,6 +533,9 @@ class Room:
                     raise GameError("Je hebt minstens %d nummers met een jaartal nodig" % (len(self.teams) + 5))
                 if self.settings["mode"] == "coop":
                     a["force"] = True
+                for p in self.players.values():
+                    if p["team"] is None:
+                        p["team"] = self.emptiest_team()
                 empty = [tm["name"] for i, tm in enumerate(self.teams)
                          if not any(p["team"] == i for p in self.players.values())]
                 if empty and not a.get("force"):
@@ -928,7 +935,7 @@ class Handler(BaseHTTPRequestHandler):
                         if not name:
                             raise GameError("Vul je naam in")
                         pid = uuid.uuid4().hex
-                        room.players[pid] = {"name": name, "team": None, "online": 0}
+                        room.players[pid] = {"name": name, "team": room.emptiest_team(), "online": 0}
                     room.changed()
                 return self.send_json({"code": code, "pid": pid})
             if path == "/api/action":
