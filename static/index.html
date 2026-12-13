@@ -209,7 +209,7 @@ const app = document.getElementById('app');
 const KEY = 'tijdlijn-session';
 let sess = JSON.parse(localStorage.getItem(KEY) || 'null');
 let S = null, es = null;
-const ui = { guess: {}, guessT: 0, chal: null, listen: null, startForce: false, flipRound: -1, open: {}, lastRound: -1, confettiFor: -1 };
+const ui = { guess: {}, guessT: {}, chal: null, listen: null, startForce: false, flipRound: -1, open: {}, lastRound: -1, confettiFor: -1 };
 /* Speler: gewone mp3-fragmenten (Spotify/Deezer/iTunes) of een onzichtbare YouTube-speler ("yt:<id>"). */
 const audio = (() => {
   const html = new Audio(); html.preload = 'auto';
@@ -360,14 +360,27 @@ audio.addEventListener('timeupdate', () => {
 });
 
 /* ---------- render ---------- */
+/* Niet opnieuw tekenen terwijl iemand typt of een knop ingedrukt houdt:
+   dan verliest de telefoon het toetsenbord of mist hij de tik. */
+function isTyping(){
+  const ae = document.activeElement;
+  return !!(ae && ae.dataset && ae.dataset.k && (ae.tagName === 'TEXTAREA' || (ae.tagName === 'INPUT' && ae.type !== 'file')));
+}
+function flushRender(){ if (ui.renderLater && !isTyping() && !ui.pointerDown) render(); }
+document.addEventListener('pointerdown', () => { ui.pointerDown = true; }, true);
+['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => { ui.pointerDown = false; setTimeout(flushRender, 80); }, true));
+document.addEventListener('focusout', () => setTimeout(flushRender, 250));
 function render(){
   if (!S) return renderHome();
+  const rkey = [S.phase, S.round, S.me.team, S.pendingSlot, S.result ? 1 : 0, (S.tracks || []).length, S.imports && S.imports.busy].join('|');
+  if ((isTyping() || ui.pointerDown) && rkey === ui.renderKey){ ui.renderLater = true; syncAudio(); return; }
+  ui.renderKey = rkey; ui.renderLater = false;
   // focus + scroll bewaren
   const f = document.activeElement, fid = f && f.dataset && f.dataset.k;
   const sel = fid && f.selectionStart != null ? [f.selectionStart, f.selectionEnd] : null;
   const scrolls = {}; document.querySelectorAll('[data-scroll]').forEach(el => scrolls[el.dataset.scroll] = [el.scrollLeft, el.scrollTop]);
   syncAudio();
-  if (S.round !== ui.lastRound){ ui.chal = null; ui.guess = {}; ui.guessT = 0; ui.lastRound = S.round; }
+  if (S.round !== ui.lastRound){ ui.chal = null; ui.guess = {}; ui.guessT = {}; ui.lastRound = S.round; }
   app.innerHTML = S.phase === 'lobby' ? lobbyHTML() : gameHTML();
   document.querySelectorAll('[data-scroll]').forEach(el => { const s = scrolls[el.dataset.scroll]; if (s){ el.scrollLeft = s[0]; el.scrollTop = s[1]; } });
   if (fid){ const el = document.querySelector(`[data-k="${fid}"]`); if (el){ el.focus(); if (sel) try{ el.setSelectionRange(...sel); }catch(_){} } }
@@ -648,18 +661,18 @@ function actionsHTML(){
 /* ---------- artiest & titel raden ---------- */
 function guessOn(){ return !mode().coop; }
 function guessVal(k){
-  if (Date.now() - ui.guessT < 4000 || !S.guessDraft) return ui.guess[k] || '';
+  // wat je zelf net typte gaat voor; anders wat je teamgenoot invulde
+  if (Date.now() - (ui.guessT[k] || 0) < 4000 || !S.guessDraft) return ui.guess[k] || '';
   return S.guessDraft[k] || '';
 }
-let guessTimer = null;
+const guessTimers = {};
 function guessInput(k, v){
-  ['artist','title','year'].forEach(x => { if (!(x in ui.guess)) ui.guess[x] = guessVal(x); });
-  ui.guess[k] = v; ui.guessT = Date.now();
-  clearTimeout(guessTimer);
-  guessTimer = setTimeout(() => act('draft', {...ui.guess}), 350);
+  ui.guess[k] = v; ui.guessT[k] = Date.now();
+  clearTimeout(guessTimers[k]);
+  guessTimers[k] = setTimeout(() => act('draft', {[k]: v}), 350);
 }
 function lockGuess(){
-  clearTimeout(guessTimer);
+  Object.values(guessTimers).forEach(clearTimeout);
   const g = {}; ['artist','title','year'].forEach(k => { const el = document.querySelector(`[data-k="g-${k}"]`); g[k] = el ? el.value : ''; });
   act('lock', g);
 }
