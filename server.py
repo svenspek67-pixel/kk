@@ -209,6 +209,53 @@ def find_youtube_id(title, artist):
         return None
 
 
+# ---- artiest/titel raden: nakijken met ruimte voor spelfouten ----
+
+def _guess_norm(text, title=False):
+    t = _clean_title(text) if title else (text or "")
+    if title:
+        t = re.sub(r"\b(feat|ft|featuring)\b.*", " ", t, flags=re.I)
+    t = _n(t.replace("&", " and ").replace("+", " and "))
+    t = re.sub(r"\b(en)\b", "and", t)
+    t = re.sub(r"^(the|de|het) ", "", t)
+    return t.replace(" ", "")          # spaties tellen niet mee: "acdc" == "ac dc"
+
+
+def _score(guess, target):
+    if not guess or not target:
+        return 0.0
+    if guess == target:
+        return 1.0
+    r = SequenceMatcher(None, guess, target).ratio()
+    short, long_ = sorted((guess, target), key=len)
+    if len(short) >= 4 and short in long_ and len(short) >= 0.6 * len(long_):
+        r = max(r, 0.9)            # duidelijk stuk van een lange titel/naam
+    return r
+
+
+def _verdict(score, target_len):
+    need = 0.85 if target_len <= 6 else 0.75
+    return "ok" if score >= need else ("close" if score >= 0.55 else "no")
+
+
+def check_guess(guess, track):
+    g_artist = _guess_norm(guess.get("artist"))
+    g_title = _guess_norm(guess.get("title"), title=True)
+    artists = [a for a in re.split(r",|;|\s&\s|\sx\s|\sfeat\.?\s|\sand\s", track.get("artist") or "") if a.strip()]
+    targets = [_guess_norm(a) for a in artists] + [_guess_norm(track.get("artist"))]
+    a_scores = [(_score(g_artist, t), t) for t in targets if t]
+    a_best = max(a_scores) if a_scores else (0.0, "")
+    t_target = _guess_norm(track.get("title"), title=True)
+    t_score = _score(g_title, t_target)
+    y = str(guess.get("year") or "").strip()
+    return {
+        "artist": (guess.get("artist") or "").strip(), "title": (guess.get("title") or "").strip(), "year": y,
+        "artist_v": _verdict(a_best[0], len(a_best[1])) if g_artist else "empty",
+        "title_v": _verdict(t_score, len(t_target)) if g_title else "empty",
+        "year_v": ("ok" if y.isdigit() and int(y) == track.get("year") else "no") if y else "empty",
+    }
+
+
 _deezer_cache = {}
 
 
@@ -304,6 +351,7 @@ class Room:
         self.challenges = []
         self.passed = set()
         self.result = None
+        self.guess = {}
         self.round = 0
         self.winner = None
         self.log = []
@@ -372,6 +420,7 @@ class Room:
         self.challenges = []
         self.passed = set()
         self.result = None
+        self.guess = {}
         if self.current is None:
             self.finish_by_empty_deck()
             return
@@ -399,12 +448,12 @@ class Room:
         team = self.teams[self.turn]
         year = self.current["year"]
         ok = self.fits(team["cards"], self.pending_slot, year)
-        res = {"correct": ok, "slot": self.pending_slot, "taker": None, "bonus": False, "bought": False}
-        if ok and self.mode["name"]:
-            res["verify"] = True
-            self.add_log("%s plaatste %s (%d) goed: nu nog %s." % (
-                team["name"], self.current["title"], year,
-                "titel, artiest en jaartal" if self.mode["year"] else "titel en artiest"))
+        g = check_guess(self.guess or {}, self.current)
+        res = {"correct": ok, "slot": self.pending_slot, "taker": None, "bought": False, "guess": g, "coins_won": 0}
+        if ok and self.mode["name"] and not self.named_ok(g):
+            res["named_wrong"] = True
+            self.add_log("%s legde %s (%d) goed, maar noemde niet alles goed: kaart afgelegd." % (
+                team["name"], self.current["title"], year))
         elif ok:
             self.insert_card(team, self.current)
             res["taker"] = self.turn
@@ -422,9 +471,21 @@ class Room:
                     break
             else:
                 self.add_log("%s zat fout: %s is uit %d." % (team["name"], self.current["title"], year))
+        if self.mode["bonus"]:
+            earned = (g["artist_v"] == "ok") + (g["title_v"] == "ok")
+            if earned:
+                before = team["coins"]
+                team["coins"] = min(MAX_COINS, team["coins"] + earned)
+                res["coins_won"] = team["coins"] - before
+                self.add_log("%s raadde %s goed: +%d muntje%s." % (
+                    team["name"], " en ".join(n for n, v in (("de artiest", g["artist_v"]), ("de titel", g["title_v"])) if v == "ok"),
+                    earned, "s" if earned > 1 else ""))
         self.result = res
         self.phase = "reveal"
         self.check_winner()
+
+    def named_ok(self, g):
+        return g["artist_v"] == "ok" and g["title_v"] == "ok" and (g["year_v"] == "ok" or not self.mode["year"])
 
     def check_winner(self):
         if self.settings["mode"] == "coop" and self.teams[0]["coins"] <= 0:
@@ -584,11 +645,19 @@ class Room:
             self.pending_slot = slot
             return
 
+        if t == "draft":
+            # teamgenoten zien elkaars antwoord terwijl ze typen
+            if self.phase != "placing" or not self.can_act_for_active(pid):
+                raise GameError("Dit kan nu niet")
+            self.guess = {k: str(a.get(k) or "")[:80] for k in ("artist", "title", "year")}
+            return
+
         if t == "lock":
             if self.phase != "placing" or not self.can_act_for_active(pid):
                 raise GameError("Dit kan nu niet")
             if self.pending_slot is None:
                 raise GameError("Kies eerst een plek op de tijdlijn")
+            self.guess = {k: str(a.get(k) or "")[:80] for k in ("artist", "title", "year")}
             self.add_log("%s heeft de kaart geplaatst." % self.teams[self.turn]["name"])
             if self.other_teams_waiting():
                 self.phase = "challenge"
@@ -608,20 +677,29 @@ class Room:
             self.start_turn()
             return
 
-        if t == "verify":
-            if self.phase != "reveal" or not self.can_act_for_active(pid) or not (self.result or {}).get("verify"):
-                raise GameError("Dit kan nu niet")
+        if t == "approve":
+            # host keurt een antwoord toch goed (als het nakijken te streng was)
+            if not is_host or self.phase not in ("reveal", "ended") or not self.result or not self.result.get("guess"):
+                raise GameError("Alleen de host kan dit doen")
+            what = a.get("what")
+            if what not in ("artist", "title", "year"):
+                raise GameError("Onbekend")
+            g = self.result["guess"]
+            if g[what + "_v"] == "ok":
+                return
+            g[what + "_v"] = "ok"
             team = self.teams[self.turn]
-            self.result["verify"] = False
-            if a.get("ok"):
+            if self.mode["bonus"] and what in ("artist", "title"):
+                before = team["coins"]
+                team["coins"] = min(MAX_COINS, team["coins"] + 1)
+                self.result["coins_won"] += team["coins"] - before
+            if self.result.get("named_wrong") and self.named_ok(g):
+                self.result["named_wrong"] = False
                 self.insert_card(team, self.current)
                 self.result["taker"] = self.turn
-                self.add_log("%s noemde alles goed en houdt de kaart!" % team["name"])
+                self.phase = "reveal"
                 self.check_winner()
-            else:
-                self.result["correct"] = False
-                self.result["named_wrong"] = True
-                self.add_log("%s noemde het niet goed: de kaart wordt afgelegd." % team["name"])
+            self.add_log("De host keurde %s toch goed." % {"artist": "de artiest", "title": "de titel", "year": "het jaartal"}[what])
             return
 
         if t == "buy":
@@ -633,7 +711,7 @@ class Room:
             team["coins"] -= BUY_COST
             self.insert_card(team, self.current)
             self.pending_slot = None
-            self.result = {"correct": True, "slot": None, "taker": self.turn, "bonus": False, "bought": True}
+            self.result = {"correct": True, "slot": None, "taker": self.turn, "bought": True, "coins_won": 0}
             self.add_log("%s kocht de kaart voor %d muntjes." % (team["name"], BUY_COST))
             self.phase = "reveal"
             self.check_winner()
@@ -675,23 +753,9 @@ class Room:
             self.do_reveal()
             return
 
-        if t == "bonus":
-            if self.phase not in ("reveal", "ended") or not self.can_act_for_active(pid):
-                raise GameError("Dit kan nu niet")
-            if not self.mode["bonus"]:
-                raise GameError("In deze variant kun je geen muntjes verdienen")
-            if self.result and not self.result["bonus"]:
-                team = self.teams[self.turn]
-                team["coins"] = min(MAX_COINS, team["coins"] + 1)
-                self.result["bonus"] = True
-                self.add_log("%s raadde titel en artiest: +1 muntje." % team["name"])
-            return
-
         if t == "next":
             if self.phase != "reveal" or not self.can_act_for_active(pid):
                 raise GameError("Dit kan nu niet")
-            if (self.result or {}).get("verify"):
-                raise GameError("Bevestig eerst of titel en artiest goed genoemd zijn")
             self.turn = (self.turn + 1) % len(self.teams)
             self.start_turn()
             return
@@ -729,6 +793,7 @@ class Room:
             "deckLeft": len(self.deck),
             "current": cur,
             "pendingSlot": self.pending_slot,
+            "guessDraft": self.guess if self.phase == "placing" and self.can_act_for_active(pid) else None,
             "challenges": self.challenges,
             "passed": sorted(self.passed),
             "waiting": self.other_teams_waiting() if self.phase == "challenge" else [],
