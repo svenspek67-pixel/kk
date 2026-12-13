@@ -277,7 +277,8 @@ function ask(text, onYes){
   document.body.appendChild(m);
 }
 function inviteLink(){
-  const base = /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname) ? S.lan : location.origin;
+  const local = /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname);
+  const base = local || (S.lan || '').startsWith('https://') ? S.lan : location.origin;
   return base + '/?code=' + S.code;
 }
 async function copyInvite(btn){
