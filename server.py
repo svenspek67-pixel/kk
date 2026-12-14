@@ -974,6 +974,13 @@ class Room:
                 self.do_reveal()
             return
 
+        if t == "steal":
+            # andere teams vullen hun gok voor artiest/titel in zodra het nummer speelt
+            if self.phase not in ("placing", "challenge") or me_team is None or me_team == self.turn:
+                raise GameError("Dit kan nu niet")
+            self.store_steal(me_team, a)
+            return
+
         if t == "pass":
             if self.phase != "challenge" or me_team is None or me_team == self.turn:
                 raise GameError("Dit kan nu niet")
