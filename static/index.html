@@ -303,6 +303,7 @@ const MODES = {
   pro: {label:'Pro', desc:'Juiste plek én titel en artiest noemen. 5 muntjes, geen extra muntjes verdienen.', name:true},
   expert: {label:'Expert', desc:'Juiste plek, titel, artiest én het exacte jaartal noemen. 3 muntjes, geen extra muntjes.', name:true, year:true},
   coop: {label:'Coöperatief', desc:'Iedereen samen één tijdlijn. 5 gezamenlijke muntjes, elke fout kost er één.', coop:true},
+  solo: {label:'🎧 Solo', desc:'Speel alleen. Je begint met 3 muntjes: elke fout kost er één, artiest of titel goed levert er één op. Haal het aantal kaarten voordat je muntjes op zijn!', coop:true, solo:true, bonus:true},
   race: {label:'🏇 Snelste paardje van de race', desc:'Iedereen raadt tegelijk artiest én titel. Het eerste team met beide goed krijgt de kaart op zijn tijdlijn.', race:true},
 };
 const mode = () => MODES[S.settings.mode] || MODES.original;
@@ -551,7 +552,7 @@ function lobbyHTML(){
           <button class="small" style="margin-top:10px" onclick="copyInvite(this)">🔗 Kopieer uitnodigingslink</button>
         </div>
         <div class="panel"><div class="row" style="margin-bottom:10px"><h2 style="margin:0" class="grow">👥 Teams (${S.teams.length}/6)</h2>
-          ${S.me.host && S.settings.mode !== 'coop' ? `${S.teams.length > 2 ? `<button class="small ghost" onclick="setTeams(${S.teams.length - 1})">− Team</button>` : ''}
+          ${S.me.host && !mode().coop ? `${S.teams.length > 2 ? `<button class="small ghost" onclick="setTeams(${S.teams.length - 1})">− Team</button>` : ''}
           ${S.teams.length < 6 ? `<button class="small primary" onclick="setTeams(${S.teams.length + 1})">+ Team toevoegen</button>` : ''}` : ''}</div>
           <div class="teams">${teams}</div>
           ${loose.length ? `<div class="small muted" style="margin-top:10px">Nog geen team: ${loose.map(p => esc(p.name)).join(', ')}</div>` : ''}
@@ -766,7 +767,7 @@ async function raceGuess(){
   await act('race_guess', v);
 }
 /* ---------- artiest & titel raden ---------- */
-function guessOn(){ return !mode().coop; }
+function guessOn(){ return !mode().coop || !!mode().solo; }
 function guessVal(k){
   // wat je zelf net typte gaat voor; anders wat je teamgenoot invulde
   if (Date.now() - (ui.guessT[k] || 0) < 4000 || !S.guessDraft) return ui.guess[k] || '';
@@ -885,7 +886,7 @@ function endedHTML(){
   const ranking = S.teams.map((t, i) => ({...t, i})).sort((a, b) => b.cards.length - a.cards.length);
   return `<div class="wrap col" style="gap:14px">
     <div class="top">${scoreboard()}</div>
-    <div class="panel winner" style="--tc:${w.color}">${lost ? '<div style="font-size:60px">💔</div>' : `<img src="/winner.png" alt="Winnaar!" style="width:180px;max-width:60%;border-radius:18px;border:4px solid ${w.color};margin:0 auto 10px;display:block">`}<div class="big">${lost ? 'Helaas, verloren!' : mode().coop ? 'Samen gewonnen!' : esc(w.name) + ' wint!'}</div>
+    <div class="panel winner" style="--tc:${w.color}">${lost ? '<div style="font-size:60px">💔</div>' : `<img src="/winner.png" alt="Winnaar!" style="width:180px;max-width:60%;border-radius:18px;border:4px solid ${w.color};margin:0 auto 10px;display:block">`}<div class="big">${lost ? 'Helaas, verloren!' : mode().solo ? 'Gewonnen! 🎉' : mode().coop ? 'Samen gewonnen!' : esc(w.name) + ' wint!'}</div>
       <div class="muted">${S.log.slice(-1).map(esc).join('')}</div>
       ${S.current && S.current.title ? `<div class="small muted" style="margin-top:8px">Laatste kaart: ${esc(S.current.title)} – ${esc(S.current.artist)} (${S.current.year})</div>` : ''}
       ${S.me.host ? `<div style="margin-top:16px"><button class="primary" onclick="act('to_lobby')">🔁 Nog een keer</button></div>` : '<div class="small muted" style="margin-top:16px">De host kan een nieuw spel starten.</div>'}
