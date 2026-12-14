@@ -26,6 +26,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(ROOT, "static")
+try:   # versie van de pagina: open tabbladen met een oude versie laden zichzelf opnieuw
+    import hashlib
+    with open(os.path.join(STATIC, "index.html"), "rb") as _f:
+        BUILD = hashlib.md5(_f.read()).hexdigest()[:10]
+except Exception:
+    BUILD = "dev"
 PORT = int(os.environ.get("PORT", "8000"))
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
@@ -1046,6 +1052,7 @@ class Room:
             "log": self.log,
             "lan": share_url(),
             "buyCost": BUY_COST,
+            "build": BUILD,
             "maxCoins": MAX_COINS,
         }
 
@@ -1292,6 +1299,8 @@ class Handler(BaseHTTPRequestHandler):
                 full = os.path.join(STATIC, "index.html")
             with open(full, "rb") as f:
                 data = f.read()
+            if full.endswith("index.html"):
+                data = data.replace(b"__LOTSTER_BUILD__", BUILD.encode())
             self.send_response(200)
             self.send_header("Content-Type", MIME.get(os.path.splitext(full)[1], "application/octet-stream"))
             self.send_header("Content-Length", str(len(data)))
