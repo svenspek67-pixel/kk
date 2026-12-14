@@ -251,7 +251,7 @@ async function installApp(){
 const KEY = 'tijdlijn-session';
 let sess = JSON.parse(localStorage.getItem(KEY) || 'null');
 let S = null, es = null;
-const ui = { guess: {}, guessT: {}, chal: null, listen: null, startForce: false, flipRound: -1, open: {}, lastRound: -1, confettiFor: -1 };
+const ui = { guess: {}, guessT: {}, steal: {}, stealRound: -1, race: {}, raceRound: -1, chal: null, listen: null, startForce: false, flipRound: -1, open: {}, lastRound: -1, confettiFor: -1 };
 /* Speler: gewone mp3-fragmenten (Spotify/Deezer/iTunes) of een onzichtbare YouTube-speler ("yt:<id>"). */
 const audio = (() => {
   const html = new Audio(); html.preload = 'auto';
@@ -302,6 +302,7 @@ const MODES = {
   pro: {label:'Pro', desc:'Juiste plek én titel en artiest noemen. 5 muntjes, geen extra muntjes verdienen.', name:true},
   expert: {label:'Expert', desc:'Juiste plek, titel, artiest én het exacte jaartal noemen. 3 muntjes, geen extra muntjes.', name:true, year:true},
   coop: {label:'Coöperatief', desc:'Iedereen samen één tijdlijn. 5 gezamenlijke muntjes, elke fout kost er één.', coop:true},
+  race: {label:'⚡ Snelste vinger', desc:'Iedereen raadt tegelijk artiest én titel. Het eerste team met beide goed krijgt de kaart op zijn tijdlijn.', race:true},
 };
 const mode = () => MODES[S.settings.mode] || MODES.original;
 const SHOE = `<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(180 32 32)"><path d="M15 56 L11 31 A21 21 0 0 1 53 31 L49 56" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></g><g fill="var(--bg)"><circle cx="13" cy="26" r="1.8"/><circle cx="15" cy="38" r="1.8"/><circle cx="51" cy="26" r="1.8"/><circle cx="49" cy="38" r="1.8"/></g></svg>`;
@@ -532,6 +533,8 @@ function lobbyHTML(){
         <label class="grow small">Kaarten om te winnen<select data-k="sw" onchange="saveSettings()" id="s-win">${[5,6,7,8,9,10,12,15,20].map(n => `<option ${n === S.settings.win ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         <label class="grow small">Muntjes bij start<select data-k="sc" onchange="saveSettings()" id="s-coins">${[0,1,2,3,4,5].map(n => `<option ${n === S.settings.coins ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       </div>
+      ${mode().coop || mode().race ? '' : `<label class="small row" style="gap:8px;cursor:pointer"><input type="checkbox" style="width:auto" ${S.settings.steal !== false ? 'checked' : ''} onchange="act('settings',{steal:this.checked})"> 🕵️ Muntjes stelen: andere teams raden artiest &amp; titel mee en krijgen muntjes als het actieve team het fout heeft</label>`}
+      ${S.playedCount ? `<div class="row small muted">🔁 ${S.playedCount} nummers al gespeeld in eerdere spellen: die komen niet terug.<button class="small ghost" onclick="act('reset_played')">Toch weer toestaan</button></div>` : ''}
       <button class="primary big" onclick="startGame()" ${imp.busy ? 'disabled' : ''}>▶ Start het spel</button>
     </div>`;
   }
@@ -672,7 +675,7 @@ function timelineHTML(ti){
   return `<div class="tl">${out}</div>`;
 }
 function scoreboard(){
-  return S.teams.map((t, i) => `<div class="score ${i === S.turn && S.phase !== 'ended' ? 'active' : ''}" style="--tc:${t.color}">
+  return S.teams.map((t, i) => `<div class="score ${i === S.turn && S.phase !== 'ended' && !mode().race ? 'active' : ''}" style="--tc:${t.color}">
     <span class="n">${esc(t.name)}</span><span>🃏 ${t.cards.length}/${S.settings.win}</span>
     <span class="coins" title="${t.coins} muntjes">${'🪙'.repeat(t.coins) || '<span class="muted" style="letter-spacing:0">0 🪙</span>'}</span>
     ${S.me.team === i ? '<span class="tag" style="padding:1px 7px">jij</span>' : ''}</div>`).join('');
@@ -712,15 +715,26 @@ function actionsHTML(){
     return `<div class="actions"><div style="text-align:center"><b style="color:${at.color}">${esc(at.name)}</b> is aan de beurt en kiest een plek… 🤔
       <div class="small muted" style="margin-top:4px">${mine2 ? `Jij zit in <b style="color:${mine2.color}">${esc(mine2.name)}</b>. Wacht tot jullie aan de beurt zijn. Luister wel mee: daarna kun je <b>bezwaar</b> maken!` : 'Kies hierboven eerst je team.'}</div></div></div>`;
   }
+  if (S.phase === 'race'){
+    if (ui.raceRound !== S.round){ ui.race = {}; ui.raceRound = S.round; }
+    const inp = (k, ph) => `<input data-k="r-${k}" placeholder="${ph}" value="${esc(ui.race[k] || '')}" autocomplete="off" autocorrect="off" spellcheck="false" oninput="ui.race['${k}']=this.value" onkeydown="event.key==='Enter'&&raceGuess()">`;
+    return `<div class="actions">
+      <div style="text-align:center"><b>⚡ Wie is het snelst?</b> Vul artiest én titel in. Het eerste team met beide goed krijgt de kaart.</div>
+      ${S.me.team !== null ? `<div class="guess">${inp('artist', 'Artiest')}${inp('title', 'Titel')}</div>
+        <button class="primary big" onclick="raceGuess()">⚡ Raad!</button>` : '<div class="small muted" style="text-align:center">Kies eerst een team hierboven.</div>'}
+      ${S.me.host ? `<button class="ghost" onclick="ask('Niemand weet het? Kaart omdraaien.', () => act('race_giveup'))">🏳 Niemand weet het</button>` : ''}</div>`;
+  }
   if (S.phase === 'challenge'){
     let mid = '';
     if (mcs === 'can'){
       mid = `<div style="text-align:center"><b>Bezwaar?</b> Denk je dat ${esc(at.name)} fout zit? Tik op een andere plek en gooi een muntje in.</div>
-        <div class="row"><button class="coin grow" ${ui.chal === null ? 'disabled' : ''} onclick="act('challenge',{slot:ui.chal}).then(()=>{ui.chal=null})">✋ BEZWAAR! (1 🪙)</button>
-        <button class="ghost grow" onclick="act('pass')">Geen bezwaar</button></div>`;
+        ${stealFormHTML()}
+        <div class="row"><button class="coin grow" ${ui.chal === null ? 'disabled' : ''} onclick="act('challenge',{slot:ui.chal, ...stealVals()}).then(()=>{ui.chal=null})">✋ BEZWAAR! (1 🪙)</button>
+        <button class="ghost grow" onclick="act('pass', stealVals())">${stealOn() ? 'Geen bezwaar · klaar' : 'Geen bezwaar'}</button></div>`;
     } else if (mcs === 'done') mid = `<div style="text-align:center">✋ Jullie bezwaar staat! Spannend…</div>`;
-    else if (mcs === 'passed') mid = `<div style="text-align:center" class="muted">Jullie maken geen bezwaar.</div>`;
-    else if (mcs === 'broke') mid = `<div style="text-align:center" class="muted">Geen muntjes meer om bezwaar te maken.</div>`;
+    else if (mcs === 'passed') mid = `<div style="text-align:center" class="muted">Jullie zijn klaar. Spannend…</div>`;
+    else if (mcs === 'broke') mid = stealOn() ? `<div style="text-align:center" class="muted">Geen muntjes voor bezwaar, maar je kunt wel muntjes stelen!</div>
+        ${stealFormHTML()}<button class="primary" onclick="act('pass', stealVals())">✔ Klaar</button>` : `<div style="text-align:center" class="muted">Geen muntjes meer om bezwaar te maken.</div>`;
     const waiting = S.waiting.map(i => `<b style="color:${S.teams[i].color}">${esc(S.teams[i].name)}</b>`).join(', ');
     return `<div class="actions">${mid}
       ${waiting ? `<div class="small muted" style="text-align:center">Wachten op: ${waiting}</div>` : ''}
@@ -729,7 +743,8 @@ function actionsHTML(){
   if (S.phase === 'reveal'){
     const r = S.result || {};
     let msg, cls;
-    if (r.named_wrong){ msg = `❌ Goede plek, maar niet alles goed geraden. De kaart wordt afgelegd.`; cls = 'badr'; }
+    if (r.race){ msg = r.taker !== null && r.taker !== undefined ? `⚡ ${esc(r.by || '')} (${esc(S.teams[r.taker].name)}) was het snelst! De kaart gaat op hun tijdlijn.` : `🏳 Niemand had hem. De kaart gaat weg.`; cls = r.taker !== null && r.taker !== undefined ? 'good' : 'badr'; }
+    else if (r.named_wrong){ msg = `❌ Goede plek, maar niet alles goed geraden. De kaart wordt afgelegd.`; cls = 'badr'; }
     else if (mode().coop && !r.correct){ msg = `❌ Fout! Dat kost een muntje (nog ${at.coins}).`; cls = 'badr'; }
     else if (mode().coop && r.correct){ msg = `✅ Goed! De kaart komt op jullie tijdlijn.`; cls = 'good'; }
     else if (r.bought){ msg = `🪙 ${esc(at.name)} kocht de kaart.`; cls = 'good'; }
@@ -738,10 +753,16 @@ function actionsHTML(){
     else { msg = `❌ Helaas, fout. De kaart gaat weg.`; cls = 'badr'; }
     return `<div class="actions"><div class="result ${cls}">${msg}</div>
       ${guessResultHTML(r)}
-      ${mine ? `<button class="primary big" onclick="act('next')">Volgende ronde ▶</button>` :
+      ${stealResultHTML(r)}
+      ${mine || (mode().race && (S.me.team !== null || S.me.host)) ? `<button class="primary big" onclick="act('next')">Volgende ronde ▶</button>` :
         `<div class="small muted" style="text-align:center">${esc(at.name)} start de volgende ronde.</div>`}</div>`;
   }
   return '';
+}
+async function raceGuess(){
+  const v = {}; ['artist','title'].forEach(k => { const el = document.querySelector(`[data-k="r-${k}"]`); v[k] = el ? el.value : (ui.race[k] || ''); });
+  if (!v.artist.trim() || !v.title.trim()) return toast('Vul artiest én titel in');
+  await act('race_guess', v);
 }
 /* ---------- artiest & titel raden ---------- */
 function guessOn(){ return !mode().coop; }
@@ -771,6 +792,28 @@ function guessFormHTML(){
     ${inp('artist', 'Artiest')}${inp('title', 'Titel')}
     ${mode().year ? inp('year', 'Jaartal', 'inputmode="numeric" maxlength="4"') : ''}</div>`;
 }
+/* ---------- muntjes stelen: andere teams raden artiest & titel mee ---------- */
+function stealOn(){ return !mode().coop && !mode().race && S.settings.steal !== false; }
+function stealVals(){
+  const v = {}; ['artist','title'].forEach(k => { const el = document.querySelector(`[data-k="s-${k}"]`); v[k] = el ? el.value : (ui.steal[k] || ''); });
+  return v;
+}
+function stealFormHTML(){
+  if (!stealOn()) return '';
+  if (ui.stealRound !== S.round){ ui.steal = {}; ui.stealRound = S.round; }
+  const inp = (k, ph) => `<input data-k="s-${k}" placeholder="${ph}" value="${esc(ui.steal[k] || '')}" autocomplete="off" autocorrect="off" spellcheck="false" oninput="ui.steal['${k}']=this.value">`;
+  return `<div class="guess"><div class="small muted">🕵️ Muntjes stelen: raad de artiest en titel. Heeft ${esc(S.teams[S.turn].name)} het fout en jij goed? +1 🪙 per stuk.</div>
+    ${inp('artist', 'Artiest')}${inp('title', 'Titel')}</div>`;
+}
+function stealResultHTML(r){
+  const st = r.steals || []; if (!st.length) return '';
+  const icon = { ok: '✅', close: '🟡', no: '❌', empty: '➖' };
+  return `<div class="guessres"><div class="small muted">🕵️ Stelen</div>${st.map(x => {
+    const t = S.teams[x.team];
+    return `<div class="gline ${x.coins ? 'ok' : 'no'}"><span>${x.coins ? '🪙' : '·'}</span><div class="grow"><div class="small" style="color:${t.color}"><b>${esc(t.name)}</b>${x.coins ? ` stal +${x.coins}` : ''}</div>
+      <div class="small">${icon[x.artist_v]} ${x.artist ? esc(x.artist) : '<i class="muted">–</i>'} · ${icon[x.title_v]} ${x.title ? esc(x.title) : '<i class="muted">–</i>'}</div></div></div>`;
+  }).join('')}</div>`;
+}
 function guessResultHTML(r){
   const g = r.guess; if (!g || !guessOn() || r.bought) return '';
   const tr = S.current || {};
@@ -788,9 +831,11 @@ function guessResultHTML(r){
 }
 function gameHTML(){
   if (S.phase === 'ended') return endedHTML();
-  const at = S.teams[S.turn];
   const myTeam = S.me.team;
-  const others = S.teams.map((t, i) => i === S.turn ? '' : `
+  const race = mode().race;
+  const focus = race ? (S.phase === 'reveal' && S.result && S.result.taker != null ? S.result.taker : (myTeam ?? 0)) : S.turn;
+  const at = S.teams[focus];
+  const others = S.teams.map((t, i) => i === focus ? '' : `
     <details ${ui.open[i] ? 'open' : ''} ontoggle="ui.open[${i}]=this.open" style="--tc:${t.color}">
       <summary>${esc(t.name)} · ${t.cards.length} kaarten${i === myTeam ? ' (jullie)' : ''}</summary>
       <div class="tl-wrap" data-scroll="o${i}">${timelineHTML(i)}</div></details>`).join('');
@@ -798,15 +843,17 @@ function gameHTML(){
   return `<div class="wrap">
     <div class="top">${scoreboard()}<span class="grow"></span><span class="tag">Room ${esc(S.code)}</span></div>
     ${joinTeam}
-    <div class="banner" style="--tc:${at.color}"><div class="who">${esc(at.name)} is aan de beurt</div>
+    ${race ? `<div class="banner" style="--tc:${at.color}"><div class="who">⚡ Snelste vinger · ronde ${S.round}</div>
+      <div class="tag" style="margin-top:6px">Luister en raad artiest + titel. Eerste team met alles goed wint de kaart!</div></div>` :
+    `<div class="banner" style="--tc:${at.color}"><div class="who">${esc(at.name)} is aan de beurt</div>
       ${S.me.team === S.turn ? '<div class="tag" style="margin-top:6px">🎯 Jullie zijn aan de beurt! Tik op een + in jullie tijdlijn</div>'
-        : S.me.team !== null ? `<div class="tag" style="margin-top:6px">⏳ Wacht op je beurt · jij zit in <b style="color:${S.teams[S.me.team].color}">&nbsp;${esc(S.teams[S.me.team].name)}</b></div>` : ''}</div>
+        : S.me.team !== null ? `<div class="tag" style="margin-top:6px">⏳ Wacht op je beurt · jij zit in <b style="color:${S.teams[S.me.team].color}">&nbsp;${esc(S.teams[S.me.team].name)}</b></div>` : ''}</div>`}
     <div class="stage">
       <div class="panel">${mysteryHTML()}</div>
       <div class="col" style="gap:14px">
         <div class="panel" style="--tc:${at.color}">
           <h2 style="color:${at.color}">Tijdlijn van ${esc(at.name)}</h2>
-          <div class="tl-wrap main-tl" data-scroll="main">${timelineHTML(S.turn)}</div>
+          <div class="tl-wrap main-tl" data-scroll="main">${timelineHTML(focus)}</div>
           ${actionsHTML()}
         </div>
         <div class="panel others"><h2>Andere teams</h2>${others}</div>
@@ -831,7 +878,7 @@ function endedHTML(){
   const ranking = S.teams.map((t, i) => ({...t, i})).sort((a, b) => b.cards.length - a.cards.length);
   return `<div class="wrap col" style="gap:14px">
     <div class="top">${scoreboard()}</div>
-    <div class="panel winner" style="--tc:${w.color}"><div style="font-size:60px">${lost ? '💔' : '🏇'}</div><div class="big">${lost ? 'Helaas, verloren!' : mode().coop ? 'Samen gewonnen!' : esc(w.name) + ' wint!'}</div>
+    <div class="panel winner" style="--tc:${w.color}">${lost ? '<div style="font-size:60px">💔</div>' : `<img src="/winner.png" alt="Winnaar!" style="width:180px;max-width:60%;border-radius:18px;border:4px solid ${w.color};margin:0 auto 10px;display:block">`}<div class="big">${lost ? 'Helaas, verloren!' : mode().coop ? 'Samen gewonnen!' : esc(w.name) + ' wint!'}</div>
       <div class="muted">${S.log.slice(-1).map(esc).join('')}</div>
       ${S.current && S.current.title ? `<div class="small muted" style="margin-top:8px">Laatste kaart: ${esc(S.current.title)} – ${esc(S.current.artist)} (${S.current.year})</div>` : ''}
       ${S.me.host ? `<div style="margin-top:16px"><button class="primary" onclick="act('to_lobby')">🔁 Nog een keer</button></div>` : '<div class="small muted" style="margin-top:16px">De host kan een nieuw spel starten.</div>'}
