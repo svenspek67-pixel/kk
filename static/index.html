@@ -224,6 +224,7 @@ input,select,textarea{font-size:16px}  /* voorkomt inzoomen op iPhone */
 <body>
 <div id="app"></div>
 <script>
+const BUILD = '__LOTSTER_BUILD__';
 const app = document.getElementById('app');
 
 /* ---------- als app op je beginscherm ---------- */
@@ -358,7 +359,7 @@ async function poll(my){
       if (my !== pollId) return;
       if (r.status === 404){ leave('Deze room bestaat niet meer (of je bent eruit gehaald).'); return; }
       const j = await r.json();
-      if (j.version !== undefined){ v = j.version; S = j; render(); }
+      if (j.version !== undefined){ if (j.build && BUILD.indexOf('__') !== 0 && j.build !== BUILD && !sessionStorage.getItem('reloaded-' + j.build)){ sessionStorage.setItem('reloaded-' + j.build, '1'); location.reload(); return; } v = j.version; S = j; render(); }
     } catch (e) {
       await new Promise(res => setTimeout(res, 2000));   // verbinding even weg: opnieuw proberen
     }
@@ -712,7 +713,7 @@ function actionsHTML(){
       ${!mode().coop && at.coins >= S.buyCost ? `<button class="coin" onclick="ask('${S.buyCost} muntjes inleveren en deze kaart zeker krijgen?', () => act('buy'))">🪙 Kaart kopen (${S.buyCost} muntjes)</button>` : ''}
       ${!myTeamActive ? '<div class="small muted" style="text-align:center">(Dit team heeft geen spelers, dus jij als host speelt voor ze.)</div>' : ''}</div>`;
     const mine2 = S.me.team !== null ? S.teams[S.me.team] : null;
-    return `<div class="actions"><div style="text-align:center"><b style="color:${at.color}">${esc(at.name)}</b> is aan de beurt en kiest een plek… 🤔
+    return `<div class="actions">${mine2 && stealOn() ? stealFormHTML() + '<div class="small muted" style="text-align:center">✔ Je antwoord wordt vanzelf bewaard.</div>' : ''}<div style="text-align:center"><b style="color:${at.color}">${esc(at.name)}</b> is aan de beurt en kiest een plek… 🤔
       <div class="small muted" style="margin-top:4px">${mine2 ? `Jij zit in <b style="color:${mine2.color}">${esc(mine2.name)}</b>. Wacht tot jullie aan de beurt zijn. Luister wel mee: daarna kun je <b>bezwaar</b> maken!` : 'Kies hierboven eerst je team.'}</div></div></div>`;
   }
   if (S.phase === 'race'){
@@ -801,9 +802,15 @@ function stealVals(){
 function stealFormHTML(){
   if (!stealOn()) return '';
   if (ui.stealRound !== S.round){ ui.steal = {}; ui.stealRound = S.round; }
-  const inp = (k, ph) => `<input data-k="s-${k}" placeholder="${ph}" value="${esc(ui.steal[k] || '')}" autocomplete="off" autocorrect="off" spellcheck="false" oninput="ui.steal['${k}']=this.value">`;
+  const inp = (k, ph) => `<input data-k="s-${k}" placeholder="${ph}" value="${esc(ui.steal[k] || '')}" autocomplete="off" autocorrect="off" spellcheck="false" oninput="stealInput('${k}', this.value)">`;
   return `<div class="guess"><div class="small muted">🕵️ Muntjes stelen: raad de artiest en titel. Heeft ${esc(S.teams[S.turn].name)} het fout en jij goed? +1 🪙 per stuk.</div>
     ${inp('artist', 'Artiest')}${inp('title', 'Titel')}</div>`;
+}
+let stealTimer = null;
+function stealInput(k, v){
+  ui.steal[k] = v;
+  clearTimeout(stealTimer);
+  stealTimer = setTimeout(() => act('steal', {artist: ui.steal.artist || '', title: ui.steal.title || ''}), 500);
 }
 function stealResultHTML(r){
   const st = r.steals || []; if (!st.length) return '';
