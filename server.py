@@ -335,7 +335,7 @@ def itunes_track(title, artist):
 
 
 MAX_TRACKS = 1000
-FAVORITES = [("bad times", "imael")]   # (titel, artiest) in kleine letters: komt elk spel in de eerste rondes
+FAVORITES = []   # (titel, artiest) in kleine letters: zo'n nummer komt elk spel in de eerste rondes
 IMPORT_WORKERS = int(os.environ.get("IMPORT_WORKERS", "4"))   # tegelijk ophalen; bij veel 429-fouten lager zetten
 
 
