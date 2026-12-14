@@ -6,6 +6,12 @@
 <meta name="theme-color" content="#1a120c">
 <title>Lotster – raad het jaar</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐎</text></svg>">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lotster">
 <style>
 :root{
   /* stal & zadel: donker leer, room, karamel en messing */
@@ -16,6 +22,19 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
+/* als app (beginscherm): niet onder de klok of de thuisbalk */
+@media (display-mode: standalone){
+  body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
+}
+.saved{display:flex;flex-direction:column;gap:8px;border-top:1px dashed var(--line);padding-top:12px;margin-top:4px}
+.saved-row{display:flex;gap:8px;align-items:center;background:var(--field);border-radius:10px;padding:8px 10px}
+.saved-row .grow{min-width:0}.saved-row b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.install{display:flex;flex-direction:column;gap:10px;background:var(--field);border:1px dashed var(--line);border-radius:14px;padding:12px}
+.install .top{display:flex;gap:12px;align-items:center}
+.install .top>div{flex:1;min-width:0}
+.install img{width:52px;height:52px;border-radius:12px;flex:none;border:1px solid var(--accent2);box-shadow:0 2px 10px #0008}
+.install .x{position:absolute;right:8px;top:8px;padding:4px 9px}
+.install .steps{font-size:14px;color:var(--muted);line-height:1.5}
 body{
   font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: radial-gradient(1200px 600px at 10% -10%, #4a2a14 0%, transparent 60%),
@@ -206,6 +225,29 @@ input,select,textarea{font-size:16px}  /* voorkomt inzoomen op iPhone */
 <div id="app"></div>
 <script>
 const app = document.getElementById('app');
+
+/* ---------- als app op je beginscherm ---------- */
+const isApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installEvent = null;
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; if (!S) renderHome(); });
+addEventListener('appinstalled', () => { installEvent = null; if (!S) renderHome(); });
+function installHTML(){
+  if (isApp || localStorage.getItem('lotster-install-hide')) return '';
+  const hide = `<button class="ghost small x" title="Verbergen" onclick="localStorage.setItem('lotster-install-hide',1);renderHome()">✕</button>`;
+  const top = (title, text) => `<div class="top"><img src="/icon-192.png" alt=""><div><b>${title}</b><div class="steps">${text}</div></div></div>`;
+  if (installEvent) return `<div class="install" style="position:relative">${hide}${top('Lotster als app', 'Op je beginscherm, schermvullend, zonder adresbalk.')}
+    <button class="primary" onclick="installApp()">📲 Installeren</button></div>`;
+  if (isIOS) return `<div class="install" style="position:relative">${hide}${top('Lotster als app op je iPhone', 'Open deze pagina in <b>Safari</b>, tik op de <b>Deel</b>-knop (vierkantje met pijl omhoog) → <b>Zet op beginscherm</b> → <b>Voeg toe</b>.')}</div>`;
+  return '';
+}
+async function installApp(){
+  if (!installEvent) return;
+  installEvent.prompt();
+  await installEvent.userChoice.catch(() => {});
+  installEvent = null; renderHome();
+}
 const KEY = 'tijdlijn-session';
 let sess = JSON.parse(localStorage.getItem(KEY) || 'null');
 let S = null, es = null;
@@ -406,6 +448,7 @@ function renderHome(){
       <button class="primary" onclick="joinRoom()" style="flex:none">Join room</button></div>
     ${code ? '' : `<div class="divider">of zelf hosten</div><button class="ghost big" onclick="createRoom()">🐴 Nieuwe room maken</button>`}
     ${code ? `<button class="ghost small" onclick="history.replaceState(null,'','/');renderHome()">Zelf een nieuwe room maken</button>` : ''}
+    ${installHTML()}
   </div></div>`;
   document.getElementById(name ? (code ? 'pw' : 'code') : 'name').focus();
   document.getElementById('code').addEventListener('keydown', e => e.key === 'Enter' && joinRoom());
@@ -457,11 +500,13 @@ function lobbyHTML(){
       <h2>🎧 Playlist</h2>
       <textarea data-k="url" id="url" rows="2" style="width:100%;resize:vertical" placeholder="Plak Spotify-links (playlist, album of nummer). Meerdere? Eén per regel." oninput="ui.url=this.value">${esc(ui.url || '')}</textarea>
       <button class="primary" ${imp.busy ? 'disabled' : ''} onclick="importUrl()">➕ Toevoegen</button>
+      <button ${imp.busy ? 'disabled' : ''} onclick="act('load_standard')">⭐ Standaard playlist laden</button>
       <div class="small muted">📦 <b>${tracks.length}</b> nummers in de stapel. Spotify geeft max. <b>100 per link</b>: voor 200 nummers plak je 2 playlists van 100 tegelijk, of upload je hele playlist als CSV (geen limiet).</div>
       <div class="row small muted">
         <label class="tag" style="cursor:pointer">📄 CSV uploaden<input type="file" accept=".csv,text/csv" style="display:none" onchange="importCsv(this)"></label>
         <a href="https://exportify.net" target="_blank" rel="noopener" style="color:var(--accent)">CSV maken met Exportify ↗</a>
       </div>
+      ${savedHTML(tracks.length, imp.busy)}
       ${imp.busy ? `<div class="small">${esc(imp.message)} ${imp.done}/${imp.total}</div><div class="progress"><div style="width:${imp.total ? imp.done / imp.total * 100 : 5}%"></div></div>` : ''}
       ${!imp.busy && imp.message ? `<div class="small" style="color:var(--ok)">${esc(imp.message)}</div>` : ''}
       ${imp.error ? `<div class="small" style="color:var(--bad)">${esc(imp.error)}</div>` : ''}
@@ -526,6 +571,45 @@ function rulesHTML(){
     <li>Hetzelfde jaartal? Dan mag de kaart er direct voor of direct achter.</li>
     <li>Wie als eerste ${S.settings.win} kaarten heeft, wint!</li>
   </ol></details>`;
+}
+/* ---------- bewaarde playlists (op dit toestel) ---------- */
+const SAVED_KEY = 'lotster-saved';
+function savedList(){ try { return JSON.parse(localStorage.getItem(SAVED_KEY)) || []; } catch(_){ return []; } }
+function savedHTML(count, busy){
+  const list = savedList();
+  const items = list.map((p, i) => `<div class="saved-row">
+      <div class="grow"><b>${esc(p.name)}</b><div class="small muted">${p.tracks.length} nummers · ${new Date(p.date).toLocaleDateString('nl-NL', {day:'numeric', month:'short'})}</div></div>
+      <button class="small ok" ${busy ? 'disabled' : ''} onclick="loadSaved(${i})">Laden</button>
+      <button class="small ghost" title="Verwijderen" onclick="deleteSaved(${i})">🗑</button></div>`).join('');
+  return `<div class="saved">
+    <div class="row" style="justify-content:space-between"><b>📚 Mijn playlists</b><span class="small muted">bewaard op dit toestel</span></div>
+    ${count ? `<div class="row"><input data-k="savename" class="grow" style="width:auto;min-width:0" maxlength="40" placeholder="Naam, bijv. Feestje" value="${esc(ui.saveName || '')}" oninput="ui.saveName=this.value">
+      <button class="primary" style="flex:none" onclick="saveStack()">💾 Bewaren</button></div>` : ''}
+    ${items || `<div class="small muted">${count ? 'Bewaar je stapel, dan hoef je hem de volgende keer niet opnieuw in te laden.' : 'Nog niks bewaard. Voeg eerst nummers toe en tik dan op 💾 Bewaren.'}</div>`}
+  </div>`;
+}
+async function saveStack(){
+  const name = (ui.saveName || '').trim() || 'Playlist ' + new Date().toLocaleDateString('nl-NL', {day:'numeric', month:'short'});
+  try {
+    const {tracks} = await post('/api/tracks', {code: sess.code, pid: sess.pid});
+    if (!tracks.length) return toast('Er zitten nog geen nummers in de stapel');
+    const list = savedList().filter(p => p.name.toLowerCase() !== name.toLowerCase());
+    list.unshift({name, date: Date.now(), tracks});
+    localStorage.setItem(SAVED_KEY, JSON.stringify(list));
+    ui.saveName = '';
+    toast(`💾 "${name}" bewaard (${tracks.length} nummers)`);
+    render();
+  } catch(e){
+    toast(e.name === 'QuotaExceededError' ? 'Geen ruimte meer op dit toestel: verwijder eerst een oude playlist' : e.message);
+  }
+}
+function loadSaved(i){
+  const p = savedList()[i]; if (!p) return;
+  act('add_tracks', {name: p.name, tracks: p.tracks});
+}
+function deleteSaved(i){
+  const list = savedList(); const p = list[i]; if (!p) return;
+  ask(`"${p.name}" verwijderen van dit toestel?`, () => { list.splice(i, 1); localStorage.setItem(SAVED_KEY, JSON.stringify(list)); render(); });
 }
 function importUrl(){
   const v = document.getElementById('url').value.trim();
