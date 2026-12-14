@@ -37,6 +37,7 @@ MODES = {
     "pro": {"coins": 5, "bonus": False, "name": True, "year": False},
     "expert": {"coins": 3, "bonus": False, "name": True, "year": True},
     "coop": {"coins": 5, "bonus": False, "name": False, "year": False},
+    "race": {"coins": 0, "bonus": False, "name": False, "year": False},   # snelste team dat artiest + titel raadt krijgt de kaart
 }
 BUY_COST = 3
 ROOM_TTL = 12 * 3600
@@ -429,7 +430,8 @@ class Room:
         self.version = 0
         self.touched = time.time()
         self.players = {host_pid: {"name": host_name, "team": 0, "online": 0}}
-        self.settings = {"teams": 2, "win": 10, "coins": 2, "mode": "original"}
+        self.settings = {"teams": 2, "win": 10, "coins": 2, "mode": "original", "steal": True}
+        self.played = set()     # nummers uit eerdere spellen in deze room: komen niet opnieuw
         self.teams = []
         self.make_teams(2)
         self.tracks = []
@@ -446,6 +448,7 @@ class Room:
         self.passed = set()
         self.result = None
         self.guess = {}
+        self.steals = {}
         self.round = 0
         self.winner = None
         self.log = []
@@ -505,20 +508,28 @@ class Room:
 
     def force_favorite(self):
         """Zet 'Bad Times' (Imael Angel) altijd in de eerste rondes als hij in de stapel zit."""
-        def is_fav(c):
-            title, artist = _n(c.get("title")), _n(c.get("artist"))
-            return any(ft in title for ft, _ in FAVORITES) and any(fa in artist for _, fa in FAVORITES)
-        i = next((k for k, c in enumerate(self.deck) if is_fav(c)), None)
+        i = next((k for k, c in enumerate(self.deck) if self.is_favorite(c)), None)
         if i is None:
             return
         card = self.deck.pop(i)
         # de stapel wordt van achteren gepakt: zet hem bij de eerste 1-3 beurten
         self.deck.insert(max(0, len(self.deck) - random.randint(0, 2)), card)
 
+    @staticmethod
+    def track_key(c):
+        return c.get("id") or "%s|%s" % (_n(c.get("title")), _n(c.get("artist")))
+
+    @staticmethod
+    def is_favorite(c):
+        title, artist = _n(c.get("title")), _n(c.get("artist"))
+        return any(ft in title and fa in artist for ft, fa in FAVORITES)
+
     def draw(self):
         if not self.deck:
             return None
-        return self.deck.pop()
+        card = self.deck.pop()
+        self.played.add(self.track_key(card))
+        return card
 
     def start_turn(self):
         self.current = self.draw()
@@ -527,11 +538,12 @@ class Room:
         self.passed = set()
         self.result = None
         self.guess = {}
+        self.steals = {}
         if self.current is None:
             self.finish_by_empty_deck()
             return
         self.round += 1
-        self.phase = "placing"
+        self.phase = "race" if self.settings["mode"] == "race" else "placing"
 
     def finish_by_empty_deck(self):
         if self.settings["mode"] == "coop":
@@ -547,8 +559,9 @@ class Room:
     def other_teams_waiting(self):
         """Teams die nog bezwaar zouden kunnen maken."""
         challenged = {c["team"] for c in self.challenges}
+        steal = self.settings.get("steal") and self.settings["mode"] not in ("coop", "race")
         return [i for i, t in enumerate(self.teams)
-                if i != self.turn and t["coins"] > 0 and i not in challenged and i not in self.passed]
+                if i != self.turn and (t["coins"] > 0 or steal) and i not in challenged and i not in self.passed]
 
     def do_reveal(self):
         team = self.teams[self.turn]
@@ -586,9 +599,36 @@ class Room:
                 self.add_log("%s raadde %s goed: +%d muntje%s." % (
                     team["name"], " en ".join(n for n, v in (("de artiest", g["artist_v"]), ("de titel", g["title_v"])) if v == "ok"),
                     earned, "s" if earned > 1 else ""))
+        res["steals"] = self.resolve_steals(g)
         self.result = res
         self.phase = "reveal"
         self.check_winner()
+
+    def store_steal(self, team, a):
+        if not self.settings.get("steal") or self.settings["mode"] == "coop":
+            return
+        g = {k: str(a.get(k) or "").strip()[:80] for k in ("artist", "title")}
+        if g["artist"] or g["title"]:
+            self.steals[team] = g
+
+    def resolve_steals(self, active_guess):
+        """Andere teams raden artiest/titel mee. Wat het actieve team NIET goed had, levert hen een muntje op."""
+        out = []
+        missed = [k for k in ("artist", "title") if active_guess.get(k + "_v") != "ok"]
+        for ti, sg in sorted(self.steals.items()):
+            g = check_guess(sg, self.current)
+            earned = sum(1 for k in missed if g[k + "_v"] == "ok")
+            team = self.teams[ti]
+            before = team["coins"]
+            team["coins"] = min(MAX_COINS, team["coins"] + earned)
+            won = team["coins"] - before
+            if won:
+                self.add_log("%s stal %d muntje%s door %s goed te raden!" % (
+                    team["name"], won, "s" if won > 1 else "",
+                    " en ".join(n for k, n in (("artist", "de artiest"), ("title", "de titel")) if k in missed and g[k + "_v"] == "ok")))
+            out.append({"team": ti, "artist": g["artist"], "title": g["title"],
+                        "artist_v": g["artist_v"], "title_v": g["title_v"], "coins": won})
+        return out
 
     def named_ok(self, g):
         return g["artist_v"] == "ok" and g["title_v"] == "ok" and (g["year_v"] == "ok" or not self.mode["year"])
@@ -660,6 +700,8 @@ class Room:
                 self.settings["teams"] = 1 if mode == "coop" else max(2, min(6, n))
                 self.settings["win"] = max(3, min(30, int(a.get("win", self.settings["win"]))))
                 self.settings["coins"] = max(0, min(MAX_COINS, int(a.get("coins", self.settings["coins"]))))
+                if "steal" in a:
+                    self.settings["steal"] = bool(a.get("steal"))
                 if len(self.teams) != self.settings["teams"]:
                     self.make_teams(self.settings["teams"])
                 return
@@ -732,11 +774,20 @@ class Room:
                 if new:
                     threading.Thread(target=run_fill_standard, args=(self, new), daemon=True).start()
                 return
+            if t == "reset_played":
+                self.played.clear()
+                return
             if t == "clear_tracks":
                 self.tracks = []
                 return
             if t == "start":
                 usable = [x for x in self.tracks if x.get("year")]
+                fresh = [x for x in usable if self.track_key(x) not in self.played or self.is_favorite(x)]
+                restarted = len(fresh) < len(self.teams) + 5 and len(fresh) < len(usable)
+                if restarted:
+                    self.played.clear()        # alles al gespeeld: stapel begint opnieuw
+                else:
+                    usable = fresh
                 if len(usable) < len(self.teams) + 5:
                     raise GameError("Je hebt minstens %d nummers met een jaartal nodig" % (len(self.teams) + 5))
                 if self.settings["mode"] == "coop":
@@ -752,6 +803,8 @@ class Room:
                     for p in self.players.values():
                         p["team"] = 0
                 self.reset_game_state()
+                if restarted:
+                    self.add_log("Alle nummers zijn al gespeeld: de stapel begint opnieuw.")
                 self.deck = [dict(x) for x in usable]
                 random.shuffle(self.deck)
                 for tm in self.teams:
@@ -779,6 +832,35 @@ class Room:
             d = int(a.get("delta", 1))
             if 0 <= i < len(self.teams):
                 self.teams[i]["coins"] = max(0, min(MAX_COINS, self.teams[i]["coins"] + d))
+            return
+
+        # ---------- spel: snelste vinger ----------
+        if t == "race_guess":
+            if self.phase != "race":
+                raise GameError("Te laat, deze is al geraden!")
+            if me_team is None:
+                raise GameError("Kies eerst een team")
+            g = check_guess({"artist": a.get("artist"), "title": a.get("title")}, self.current)
+            if g["artist_v"] == "ok" and g["title_v"] == "ok":
+                team = self.teams[me_team]
+                self.insert_card(team, self.current)
+                self.result = {"correct": True, "slot": None, "taker": me_team, "bought": False, "race": True,
+                               "by": self.players[pid]["name"], "guess": g, "coins_won": 0}
+                self.turn = me_team
+                self.add_log("⚡ %s (%s) raadde %s – %s als eerste!" % (
+                    self.players[pid]["name"], team["name"], self.current["artist"], self.current["title"]))
+                self.phase = "reveal"
+                self.check_winner()
+                return
+            part = {"ok": "✅", "close": "🟡 bijna", "no": "❌", "empty": "➖"}
+            raise GameError("Nog niet goed · artiest %s · titel %s" % (part[g["artist_v"]], part[g["title_v"]]))
+
+        if t == "race_giveup":
+            if self.phase != "race" or not is_host:
+                raise GameError("Alleen de host kan dit doen")
+            self.result = {"correct": False, "slot": None, "taker": None, "bought": False, "race": True, "coins_won": 0}
+            self.add_log("Niemand had hem: %s – %s (%d)." % (self.current["artist"], self.current["title"], self.current["year"]))
+            self.phase = "reveal"
             return
 
         # ---------- spel ----------
@@ -877,6 +959,7 @@ class Room:
             team = self.teams[me_team]
             if any(c["team"] == me_team for c in self.challenges) or me_team in self.passed:
                 raise GameError("Jullie team heeft al gekozen")
+            self.store_steal(me_team, a)
             if team["coins"] < 1:
                 raise GameError("Jullie hebben geen muntjes meer")
             slot = int(a.get("slot", -1))
@@ -894,6 +977,7 @@ class Room:
         if t == "pass":
             if self.phase != "challenge" or me_team is None or me_team == self.turn:
                 raise GameError("Dit kan nu niet")
+            self.store_steal(me_team, a)
             self.passed.add(me_team)
             if not self.other_teams_waiting():
                 self.do_reveal()
@@ -906,7 +990,7 @@ class Room:
             return
 
         if t == "next":
-            if self.phase != "reveal" or not self.can_act_for_active(pid):
+            if self.phase != "reveal" or not (self.can_act_for_active(pid) or (self.settings["mode"] == "race" and me_team is not None) or is_host):
                 raise GameError("Dit kan nu niet")
             self.turn = (self.turn + 1) % len(self.teams)
             self.start_turn()
@@ -938,6 +1022,7 @@ class Room:
             "tracks": [{"title": x["title"], "artist": x["artist"], "year": x.get("year"),
                         "preview": bool(x.get("preview"))} for x in self.tracks] if is_host and self.phase == "lobby" else None,
             "trackCount": len(self.tracks),
+            "playedCount": len(self.played) if is_host else None,
             "imports": self.imports,
             "turn": self.turn,
             "activeEmpty": self.active_empty() if self.teams else False,
