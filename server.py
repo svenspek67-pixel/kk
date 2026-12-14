@@ -21,7 +21,7 @@ from difflib import SequenceMatcher
 import urllib.error
 import urllib.request
 import uuid
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -125,7 +125,25 @@ def track_id_from(text):
     return m.group(1) if m else None
 
 
+_track_cache = {}
+_track_cache_lock = threading.Lock()
+
+
 def fetch_track(tid):
+    """Haalt jaartal/hoes/fragment van een nummer op. Resultaten worden onthouden, dus opnieuw importeren is direct klaar."""
+    with _track_cache_lock:
+        hit = _track_cache.get(tid)
+    if hit:
+        return dict(hit)
+    res = _fetch_track(tid)
+    with _track_cache_lock:
+        if len(_track_cache) > 20000:
+            _track_cache.clear()
+        _track_cache[tid] = dict(res)
+    return res
+
+
+def _fetch_track(tid):
     e, html = embed_entity("track", tid)
     iso = ((e.get("releaseDate") or {}).get("isoString") or "")
     year = int(iso[:4]) if iso[:4].isdigit() else None
@@ -165,7 +183,22 @@ def _same_song(title, artist, r_title, r_artist):
     return bool(ct and rt) and (ct == rt or ct in rt or rt in ct or SequenceMatcher(None, ct, rt).ratio() > 0.75)
 
 
+_alt_cache = {}
+
+
 def find_alt_preview(title, artist):
+    key = ((artist or "").lower(), (title or "").lower())
+    if key in _alt_cache:
+        return _alt_cache[key]
+    res = _find_alt_preview(title, artist)
+    if res:                                    # niets gevonden niet onthouden, dan probeert hij het later opnieuw
+        if len(_alt_cache) > 20000:
+            _alt_cache.clear()
+        _alt_cache[key] = res
+    return res
+
+
+def _find_alt_preview(title, artist):
     q = "%s %s" % ((artist or "").split(",")[0], _clean_title(title))
     try:
         d = json.loads(http_get("https://api.deezer.com/search?q=" + urllib.parse.quote(q) + "&limit=10"))
@@ -291,6 +324,29 @@ def itunes_track(title, artist):
     return {"year": year,
             "preview": next((r["previewUrl"] for r in hits if r.get("previewUrl")), None),
             "cover": (first.get("artworkUrl100") or "").replace("100x100", "300x300") or None}
+
+
+MAX_TRACKS = 1000
+FAVORITES = [("bad times", "imael")]   # (titel, artiest) in kleine letters: komt elk spel in de eerste rondes
+IMPORT_WORKERS = int(os.environ.get("IMPORT_WORKERS", "8"))   # tegelijk ophalen; bij veel 429-fouten lager zetten
+
+
+def clean_saved_track(it):
+    """Controleert een nummer uit een bewaarde playlist, zodat er geen rommel in het spel komt."""
+    if not isinstance(it, dict):
+        return None
+    title, artist = str(it.get("title") or "").strip()[:200], str(it.get("artist") or "").strip()[:200]
+    if not title:
+        return None
+    year = it.get("year")
+    year = int(year) if isinstance(year, (int, float, str)) and str(year).strip().isdigit() and 1000 < int(year) < 3000 else None
+    prev = str(it.get("preview") or "")
+    if not (prev.startswith("https://") or re.fullmatch(r"/api/deezer/\d+", prev) or re.fullmatch(r"yt:[\w-]{6,20}", prev)):
+        prev = None
+    cover = str(it.get("cover") or "")
+    tid = str(it.get("id") or "")
+    return {"id": tid if re.fullmatch(r"[A-Za-z0-9]{22}", tid) else None, "title": title, "artist": artist or "?",
+            "year": year, "preview": prev, "cover": cover if cover.startswith("https://") else None}
 
 
 _deezer_cache = {}
@@ -445,6 +501,18 @@ class Room:
     def insert_card(team, card):
         team["cards"].append(card)
         team["cards"].sort(key=lambda c: c["year"])
+
+    def force_favorite(self):
+        """Zet 'Bad Times' (Imael Angel) altijd in de eerste rondes als hij in de stapel zit."""
+        def is_fav(c):
+            title, artist = _n(c.get("title")), _n(c.get("artist"))
+            return any(ft in title for ft, _ in FAVORITES) and any(fa in artist for _, fa in FAVORITES)
+        i = next((k for k, c in enumerate(self.deck) if is_fav(c)), None)
+        if i is None:
+            return
+        card = self.deck.pop(i)
+        # de stapel wordt van achteren gepakt: zet hem bij de eerste 1-3 beurten
+        self.deck.insert(max(0, len(self.deck) - random.randint(0, 2)), card)
 
     def draw(self):
         if not self.deck:
@@ -622,6 +690,26 @@ class Room:
             if t == "remove_no_preview":
                 self.tracks = [x for x in self.tracks if x.get("preview")]
                 return
+            if t == "add_tracks":
+                # een bewaarde playlist terugzetten (komt van het toestel van de host)
+                if self.imports["busy"]:
+                    raise GameError("Er loopt al een import")
+                known = {x["id"] for x in self.tracks if x.get("id")}
+                known_names = {(_n(x["title"]), _n(x["artist"])) for x in self.tracks}
+                added = 0
+                for it in (a.get("tracks") or [])[:MAX_TRACKS]:
+                    tr = clean_saved_track(it)
+                    if not tr or len(self.tracks) >= MAX_TRACKS:
+                        continue
+                    key = (_n(tr["title"]), _n(tr["artist"]))
+                    if (tr["id"] and tr["id"] in known) or key in known_names:
+                        continue
+                    self.tracks.append(tr)
+                    known.add(tr["id"]); known_names.add(key)
+                    added += 1
+                self.imports = {"busy": False, "done": 0, "total": 0, "error": "",
+                                "message": "%d nummers uit \"%s\" geladen (totaal %d)." % (added, str(a.get("name") or "opgeslagen playlist")[:40], len(self.tracks))}
+                return
             if t == "clear_tracks":
                 self.tracks = []
                 return
@@ -647,6 +735,7 @@ class Room:
                 for tm in self.teams:
                     tm["cards"] = [self.draw()]
                     tm["coins"] = self.settings["coins"]
+                self.force_favorite()
                 self.turn = random.randrange(len(self.teams))
                 self.add_log("Het spel is begonnen! %s mag beginnen." % self.teams[self.turn]["name"])
                 self.start_turn()
@@ -903,8 +992,12 @@ def run_import(room, url, csv_text):
             return None  # al aanwezig
 
         added = 0
-        with ThreadPoolExecutor(max_workers=3) as pool:
-            for res in pool.map(enrich, items):
+        with ThreadPoolExecutor(max_workers=IMPORT_WORKERS) as pool:
+            for fut in as_completed([pool.submit(enrich, it) for it in items]):
+                try:
+                    res = fut.result()
+                except Exception:
+                    res = None
                 with room.lock:
                     room.imports["done"] += 1
                     if res and (not res.get("id") or res["id"] not in known):
@@ -926,14 +1019,20 @@ def run_import(room, url, csv_text):
 
 def run_fill_previews(room, missing):
     found = 0
-    for tr in missing:
-        url = find_alt_preview(tr.get("title"), tr.get("artist"))
-        with room.lock:
-            if url:
-                tr["preview"] = url
-                found += 1
-            room.imports["done"] += 1
-            room.changed()
+    with ThreadPoolExecutor(max_workers=IMPORT_WORKERS) as pool:
+        futs = {pool.submit(find_alt_preview, tr.get("title"), tr.get("artist")): tr for tr in missing}
+        for fut in as_completed(futs):
+            tr = futs[fut]
+            try:
+                url = fut.result()
+            except Exception:
+                url = None
+            with room.lock:
+                if url:
+                    tr["preview"] = url
+                    found += 1
+                room.imports["done"] += 1
+                room.changed()
     with room.lock:
         room.imports.update(busy=False, message="%d van de %d nummers hebben nu een fragment." % (found, len(missing)))
         room.changed()
@@ -972,7 +1071,8 @@ def cleanup_loop():
 # --------------------------------------------------------------------------
 
 MIME = {".html": "text/html; charset=utf-8", ".js": "application/javascript", ".css": "text/css",
-        ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon"}
+        ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon",
+        ".webmanifest": "application/manifest+json"}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -1072,6 +1172,14 @@ class Handler(BaseHTTPRequestHandler):
                         room.players[pid] = {"name": name, "team": room.emptiest_team(), "online": 0}
                     room.changed()
                 return self.send_json({"code": code, "pid": pid})
+            if path == "/api/tracks":
+                # de host haalt de volledige stapel op om hem op zijn eigen toestel te bewaren
+                room = rooms.get((data.get("code") or "").upper())
+                if not room or data.get("pid") != room.host:
+                    raise GameError("Alleen de host kan de playlist bewaren")
+                with room.lock:
+                    keep = ("id", "title", "artist", "year", "preview", "cover")
+                    return self.send_json({"tracks": [{k: x.get(k) for k in keep} for x in room.tracks]})
             if path == "/api/action":
                 room = rooms.get((data.get("code") or "").upper())
                 if not room:
