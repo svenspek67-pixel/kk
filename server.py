@@ -43,6 +43,7 @@ MODES = {
     "pro": {"coins": 5, "bonus": False, "name": True, "year": False},
     "expert": {"coins": 3, "bonus": False, "name": True, "year": True},
     "coop": {"coins": 5, "bonus": False, "name": False, "year": False},
+    "solo": {"coins": 3, "bonus": True, "name": False, "year": False},    # alleen spelen: fout kost een muntje, artiest/titel goed levert er een op
     "race": {"coins": 0, "bonus": False, "name": False, "year": False},   # snelste team dat artiest + titel raadt krijgt de kaart
 }
 BUY_COST = 3
@@ -552,7 +553,7 @@ class Room:
         self.phase = "race" if self.settings["mode"] == "race" else "placing"
 
     def finish_by_empty_deck(self):
-        if self.settings["mode"] == "coop":
+        if self.settings["mode"] in ("coop", "solo"):
             self.winner = None
             self.phase = "ended"
             self.add_log("De stapel is op voordat jullie %d kaarten hadden." % self.settings["win"])
@@ -565,7 +566,7 @@ class Room:
     def other_teams_waiting(self):
         """Teams die nog bezwaar zouden kunnen maken."""
         challenged = {c["team"] for c in self.challenges}
-        steal = self.settings.get("steal") and self.settings["mode"] not in ("coop", "race")
+        steal = self.settings.get("steal") and self.settings["mode"] not in ("coop", "solo", "race")
         return [i for i, t in enumerate(self.teams)
                 if i != self.turn and (t["coins"] > 0 or steal) and i not in challenged and i not in self.passed]
 
@@ -583,7 +584,7 @@ class Room:
             self.insert_card(team, self.current)
             res["taker"] = self.turn
             self.add_log("%s plaatste %s (%d) goed!" % (team["name"], self.current["title"], year))
-        elif self.settings["mode"] == "coop":
+        elif self.settings["mode"] in ("coop", "solo"):
             team["coins"] -= 1
             self.add_log("Fout: %s is uit %d. Dat kost een muntje (nog %d)." % (self.current["title"], year, team["coins"]))
         else:
@@ -611,7 +612,7 @@ class Room:
         self.check_winner()
 
     def store_steal(self, team, a):
-        if not self.settings.get("steal") or self.settings["mode"] == "coop":
+        if not self.settings.get("steal") or self.settings["mode"] in ("coop", "solo"):
             return
         g = {k: str(a.get(k) or "").strip()[:80] for k in ("artist", "title")}
         if g["artist"] or g["title"]:
@@ -640,10 +641,10 @@ class Room:
         return g["artist_v"] == "ok" and g["title_v"] == "ok" and (g["year_v"] == "ok" or not self.mode["year"])
 
     def check_winner(self):
-        if self.settings["mode"] == "coop" and self.teams[0]["coins"] <= 0:
+        if self.settings["mode"] in ("coop", "solo") and self.teams[0]["coins"] <= 0:
             self.winner = None
             self.phase = "ended"
-            self.add_log("De muntjes zijn op. Helaas, samen verloren!")
+            self.add_log("De muntjes zijn op. Helaas, verloren!" if self.settings["mode"] == "solo" else "De muntjes zijn op. Helaas, samen verloren!")
             return
         win = self.settings["win"]
         leaders = [i for i, t in enumerate(self.teams) if len(t["cards"]) >= win]
@@ -703,7 +704,7 @@ class Room:
                     a["coins"] = MODES[mode]["coins"]
                 self.settings["mode"] = mode
                 n = int(a.get("teams", self.settings["teams"]))
-                self.settings["teams"] = 1 if mode == "coop" else max(2, min(6, n))
+                self.settings["teams"] = 1 if mode in ("coop", "solo") else max(2, min(6, n))
                 self.settings["win"] = max(3, min(30, int(a.get("win", self.settings["win"]))))
                 self.settings["coins"] = max(0, min(MAX_COINS, int(a.get("coins", self.settings["coins"]))))
                 if "steal" in a:
@@ -796,7 +797,7 @@ class Room:
                     usable = fresh
                 if len(usable) < len(self.teams) + 5:
                     raise GameError("Je hebt minstens %d nummers met een jaartal nodig" % (len(self.teams) + 5))
-                if self.settings["mode"] == "coop":
+                if self.settings["mode"] in ("coop", "solo"):
                     a["force"] = True
                 for p in self.players.values():
                     if p["team"] is None:
@@ -805,7 +806,7 @@ class Room:
                          if not any(p["team"] == i for p in self.players.values())]
                 if empty and not a.get("force"):
                     raise GameError("Nog geen spelers in: %s. Druk nogmaals op Start om toch te beginnen." % ", ".join(empty))
-                if self.settings["mode"] == "coop":
+                if self.settings["mode"] in ("coop", "solo"):
                     for p in self.players.values():
                         p["team"] = 0
                 self.reset_game_state()
@@ -906,7 +907,7 @@ class Room:
             return
 
         if t == "skip":
-            if self.phase != "placing" or not self.can_act_for_active(pid) or self.settings["mode"] == "coop":
+            if self.phase != "placing" or not self.can_act_for_active(pid) or self.settings["mode"] in ("coop", "solo"):
                 raise GameError("Dit kan nu niet")
             team = self.teams[self.turn]
             if team["coins"] < 1:
@@ -943,7 +944,7 @@ class Room:
             return
 
         if t == "buy":
-            if self.phase != "placing" or not self.can_act_for_active(pid) or self.settings["mode"] == "coop":
+            if self.phase != "placing" or not self.can_act_for_active(pid) or self.settings["mode"] in ("coop", "solo"):
                 raise GameError("Dit kan nu niet")
             team = self.teams[self.turn]
             if team["coins"] < BUY_COST:
