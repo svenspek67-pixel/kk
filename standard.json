@@ -1,0 +1,4289 @@
+{
+"name": "Lotster standaard",
+"tracks": [
+{
+"id": "6K8VQ84MqhsoakN5MjrnVR",
+"title": "Supercut",
+"artist": "Lorde",
+"year": 2017
+},
+{
+"id": "6hpuesKPNa3WhV48O7Fa47",
+"title": "SUPERESTRELLA",
+"artist": "Aitana",
+"year": 2025
+},
+{
+"id": "6dTmwEj62hzGfPS2o2QdgM",
+"title": "SUPERSTAR",
+"artist": "Roxy Dekker",
+"year": 2026
+},
+{
+"id": "3iyMNlT06VVYsraeRvMR0w",
+"title": "GGZ",
+"artist": "Yade Lauren",
+"year": 2026
+},
+{
+"id": "3t9JDXX7V1Ckme8c3C7OSK",
+"title": "LIES",
+"artist": "Lil Kleine, Yade Lauren",
+"year": 2026
+},
+{
+"id": "2EB1mPFpCBEI2TF2sNqIPC",
+"title": "Papa",
+"artist": "Yade Lauren",
+"year": 2020
+},
+{
+"id": "7oK9VyNzrYvRFo7nQEYkWN",
+"title": "Mr. Brightside",
+"artist": "The Killers",
+"year": 2004
+},
+{
+"id": "2bJvI42r8EF3wxjOuDav4r",
+"title": "Time of Our Lives",
+"artist": "Pitbull, Ne-Yo",
+"year": 2014
+},
+{
+"id": "16Of7eeW44kt0a1M0nitHM",
+"title": "You Make Me Feel... (feat. Sabi)",
+"artist": "Cobra Starship, Sabi",
+"year": 2011
+},
+{
+"id": "6YUTL4dYpB9xZO5qExPf05",
+"title": "Summer",
+"artist": "Calvin Harris",
+"year": 2014
+},
+{
+"id": "2igwFfvr1OAGX9SKDCPBwO",
+"title": "Empire State Of Mind",
+"artist": "JAŸ-Z, Alicia Keys",
+"year": 2009
+},
+{
+"id": "0GO8y8jQk1PkHzS31d699N",
+"title": "Tongue Tied",
+"artist": "GROUPLOVE",
+"year": 2011
+},
+{
+"id": "0CAfXk7DXMnon4gLudAp7J",
+"title": "Low (feat. T-Pain)",
+"artist": "Flo Rida, T-Pain",
+"year": 2008
+},
+{
+"id": "6eFahAdQgABBj1XOM99cBG",
+"title": "I Like It Like That (feat. New Boyz)",
+"artist": "Hot Chelle Rae, New Boyz",
+"year": 2011
+},
+{
+"id": "1yjY7rpaAQvKwpdUliHx0d",
+"title": "Still into You",
+"artist": "Paramore",
+"year": 2013
+},
+{
+"id": "0k1WUmIRnG3xU6fvvDVfRG",
+"title": "Way 2 Sexy (with Future & Young Thug)",
+"artist": "Drake, Future, Young Thug",
+"year": 2021
+},
+{
+"id": "1gv4xPanImH17bKZ9rOveR",
+"title": "Raise Your Glass",
+"artist": "P!nk",
+"year": 2010
+},
+{
+"id": "2EBCVPNAG46nbgs6jXPGvv",
+"title": "Starships",
+"artist": "Nicki Minaj",
+"year": 2011
+},
+{
+"id": "0ct6r3EGTcMLPtrXHDvVjc",
+"title": "The Nights",
+"artist": "Avicii",
+"year": 2014
+},
+{
+"id": "67T6l4q3zVjC5nZZPXByU8",
+"title": "Whatcha Say",
+"artist": "Jason Derulo",
+"year": 2010
+},
+{
+"id": "62AuGbAkt8Ox2IrFFb8GKV",
+"title": "Sweet Caroline",
+"artist": "Neil Diamond",
+"year": 1969
+},
+{
+"id": "2iUmqdfGZcHIhS3b9E9EWq",
+"title": "Everybody Talks",
+"artist": "Neon Trees",
+"year": 2012
+},
+{
+"id": "0VjIjW4GlUZAMYd2vXMi3b",
+"title": "Blinding Lights",
+"artist": "The Weeknd",
+"year": 2020
+},
+{
+"id": "1DqdF42leyFIzqNDv9CjId",
+"title": "Dynamite",
+"artist": "Taio Cruz",
+"year": 2010
+},
+{
+"id": "1V4jC0vJ5525lEF1bFgPX2",
+"title": "Shots",
+"artist": "LMFAO, Lil Jon",
+"year": 2009
+},
+{
+"id": "3GCL1PydwsLodcpv0Ll1ch",
+"title": "You Belong With Me",
+"artist": "Taylor Swift",
+"year": 2008
+},
+{
+"id": "2Iq6HhIquO7JKr0KfTNLzU",
+"title": "My Type",
+"artist": "Saint Motel",
+"year": 2014
+},
+{
+"id": "7a86XRg84qjasly9f6bPSD",
+"title": "We Are Young (feat. Janelle Monáe)",
+"artist": "fun., Janelle Monáe",
+"year": 2012
+},
+{
+"id": "6Knv6wdA0luoMUuuoYi2i1",
+"title": "My House",
+"artist": "Flo Rida",
+"year": 2015
+},
+{
+"id": "1Lim1Py7xBgbAkAys3AGAG",
+"title": "Lean On",
+"artist": "Major Lazer, DJ Snake, MØ",
+"year": 2015
+},
+{
+"id": "5vlEg2fT4cFWAqU5QptIpQ",
+"title": "Replay",
+"artist": "Iyaz",
+"year": 2009
+},
+{
+"id": "3STTVKfJGTdhbg5aLppEzX",
+"title": "On The Floor",
+"artist": "Jennifer Lopez, Pitbull",
+"year": 2011
+},
+{
+"id": "7bYZBVrnRfqeaPbhRyEvK3",
+"title": "Thrift Shop (feat. Wanz)",
+"artist": "Macklemore & Ryan Lewis, Macklemore, Ryan Lewis, Wanz",
+"year": 2012
+},
+{
+"id": "3Gf5nttwcX9aaSQXRWidEZ",
+"title": "Ride Wit Me",
+"artist": "Nelly, City Spud",
+"year": 2000
+},
+{
+"id": "5WTxbyWTpoqhdxEN2szOnl",
+"title": "Everybody (Backstreet's Back) - Extended Version",
+"artist": "Backstreet Boys",
+"year": 1996
+},
+{
+"id": "5RsUlxLto4NZbhJpqJbHfN",
+"title": "Jessie's Girl",
+"artist": "Rick Springfield",
+"year": 1981
+},
+{
+"id": "32yIEFS62uS5ryhr2Xlooj",
+"title": "Hotel Room Service",
+"artist": "Pitbull",
+"year": 2009
+},
+{
+"id": "2LEF1A8DOZ9wRYikWgVlZ8",
+"title": "Good Feeling",
+"artist": "Flo Rida",
+"year": 2012
+},
+{
+"id": "1dzQoRqT5ucxXVaAhTcT0J",
+"title": "Just Dance",
+"artist": "Lady Gaga, Colby O'Donis",
+"year": 2008
+},
+{
+"id": "5rb9QrpfcKFHM1EUbSIurX",
+"title": "Yeah! (feat. Lil Jon & Ludacris)",
+"artist": "USHER, Lil Jon, Ludacris",
+"year": 2004
+},
+{
+"id": "32BeYxKPrig1LefHsC0Xuo",
+"title": "Happier Than Ever - Edit",
+"artist": "Billie Eilish",
+"year": 2021
+},
+{
+"id": "2oENJa1T33GJ0w8dC167G4",
+"title": "Fire Burning",
+"artist": "Sean Kingston",
+"year": 2009
+},
+{
+"id": "1bM50INir8voAkVoKuvEUI",
+"title": "OMG (feat. will.i.am)",
+"artist": "USHER, will.i.am",
+"year": 2010
+},
+{
+"id": "4MKzCHlZvkwJOQRNkdw4zq",
+"title": "Sexy Chick (feat. Akon)",
+"artist": "David Guetta, Akon",
+"year": 2010
+},
+{
+"id": "7GgWAITsYJaRM3r50rfh5w",
+"title": "When We Were Young",
+"artist": "Adele",
+"year": 2015
+},
+{
+"id": "7B5Npv8NjjTCzk8PLpU66h",
+"title": "Love In The Dark",
+"artist": "Adele",
+"year": 2015
+},
+{
+"id": "4sebUbjqbcgDSwG6PbSGI0",
+"title": "Come a Little Closer",
+"artist": "Cage The Elephant",
+"year": 2013
+},
+{
+"id": "4cHKd6qPMR1TMx55KHlida",
+"title": "Notion",
+"artist": "The Rare Occasions",
+"year": 2016
+},
+{
+"id": "0qOnSQQF0yzuPWsXrQ9paz",
+"title": "Stereo Hearts (feat. Adam Levine)",
+"artist": "Gym Class Heroes, Adam Levine",
+"year": 2011
+},
+{
+"id": "7lMIJ4EFWRVoAIPDpeGyM3",
+"title": "Blue (Da Ba Dee) - Gabry Ponte Video Edit",
+"artist": "Eiffel 65, Gabry Ponte",
+"year": 1998
+},
+{
+"id": "6RjW45KHJ6kgI2xQ1aFa52",
+"title": "Acapella",
+"artist": "Karmin",
+"year": 2014
+},
+{
+"id": "4QNpBfC0zvjKqPJcyqBy9W",
+"title": "Give Me Everything (feat. Nayer)",
+"artist": "Pitbull, AFROJACK, Ne-Yo, Nayer",
+"year": 2011
+},
+{
+"id": "1xzBco0xcoJEDXktl7Jxrr",
+"title": "Mo Bamba",
+"artist": "Sheck Wes",
+"year": 2018
+},
+{
+"id": "2tJulUYLDKOg9XrtVkMgcJ",
+"title": "Grenade",
+"artist": "Bruno Mars",
+"year": 2010
+},
+{
+"id": "4gbVRS8gloEluzf0GzDOFc",
+"title": "Maps",
+"artist": "Maroon 5",
+"year": 2014
+},
+{
+"id": "2GiJYvgVaD2HtM8GqD9EgQ",
+"title": "Electric Love",
+"artist": "BØRNS",
+"year": 2015
+},
+{
+"id": "6sy3LkhNFjJWlaeSMNwQ62",
+"title": "Counting Stars",
+"artist": "OneRepublic",
+"year": 2013
+},
+{
+"id": "2ihCaVdNZmnHZWt0fvAM7B",
+"title": "Little Talks",
+"artist": "Of Monsters and Men",
+"year": 2012
+},
+{
+"id": "2bL2gyO6kBdLkNSkxXNh6x",
+"title": "Animals",
+"artist": "Maroon 5",
+"year": 2014
+},
+{
+"id": "3bC1ahPIYt1btJzSSEyyrF",
+"title": "Whistle",
+"artist": "Flo Rida",
+"year": 2012
+},
+{
+"id": "0r2Bul2NuCViraT2zX1l5j",
+"title": "Get Low",
+"artist": "Lil Jon & The East Side Boyz, Ying Yang Twins",
+"year": 2002
+},
+{
+"id": "4356Typ82hUiFAynbLYbPn",
+"title": "DJ Got Us Fallin' In Love (feat. Pitbull)",
+"artist": "USHER, Pitbull",
+"year": 2010
+},
+{
+"id": "2DPYlWl50ydYsnnuryL5aX",
+"title": "Cooler Than Me (feat. Big Sean)",
+"artist": "Mike Posner, Big Sean",
+"year": 2009
+},
+{
+"id": "1fBl642IhJOE5U319Gy2Go",
+"title": "Animal",
+"artist": "Neon Trees",
+"year": 2010
+},
+{
+"id": "45sDIKapDyxPl307QpEAwl",
+"title": "Rocketeer",
+"artist": "Far East Movement, Ryan Tedder",
+"year": 2010
+},
+{
+"id": "2PpruBYCo4H7WOBJ7Q2EwM",
+"title": "Hey Ya!",
+"artist": "Outkast",
+"year": 2003
+},
+{
+"id": "6KOEK6SeCEZOQkLj5M1PxH",
+"title": "California Gurls",
+"artist": "Katy Perry, Snoop Dogg",
+"year": 2010
+},
+{
+"id": "126TblwXGNTUZ7RPMnThkU",
+"title": "Left Hand Free",
+"artist": "alt-J",
+"year": 2014
+},
+{
+"id": "0laYHRpNTS6i8FXdupHkJ4",
+"title": "Love You Like A Love Song",
+"artist": "Selena Gomez & The Scene",
+"year": 2011
+},
+{
+"id": "3CRDbSIZ4r5MsZ0YwxuEkn",
+"title": "Stressed Out",
+"artist": "Twenty One Pilots",
+"year": 2015
+},
+{
+"id": "7fuQc3IfjiB1gCqP9c1Xvy",
+"title": "Marlboro Nights",
+"artist": "Lonely God",
+"year": 2018
+},
+{
+"id": "70AoHzwXbJBdz3DZ5fSDfY",
+"title": "Habits (Stay High)",
+"artist": "Tove Lo",
+"year": 2014
+},
+{
+"id": "1XGmzt0PVuFgQYYnV2It7A",
+"title": "Payphone",
+"artist": "Maroon 5, Wiz Khalifa",
+"year": 2012
+},
+{
+"id": "1Ov37jtRQ2YNAe8HzfczkL",
+"title": "Wildest Dreams (Taylor's Version)",
+"artist": "Taylor Swift",
+"year": 2021
+},
+{
+"id": "3bNv3VuUOKgrf5hu3YcuRo",
+"title": "Someone Like You",
+"artist": "Adele",
+"year": 2011
+},
+{
+"id": "4OSBTYWVwsQhGLF9NHvIbR",
+"title": "Rolling in the Deep",
+"artist": "Adele",
+"year": 2011
+},
+{
+"id": "4bJygwUKrRgq1stlNXcgMg",
+"title": "All The Things She Said",
+"artist": "t.A.T.u.",
+"year": 2002
+},
+{
+"id": "3CKCZ9pfwAfoMZlMncA1Nc",
+"title": "Set Fire to the Rain",
+"artist": "Adele",
+"year": 2011
+},
+{
+"id": "2AYEOC02WLhUiOoaig2SEH",
+"title": "Out of My League",
+"artist": "Fitz and The Tantrums",
+"year": 2013
+},
+{
+"id": "0gb1J5UrTpzaU1s3nupgCd",
+"title": "No Money",
+"artist": "Galantis",
+"year": 2016
+},
+{
+"id": "3w3y8KPTfNeOKPiqUTakBh",
+"title": "Locked out of Heaven",
+"artist": "Bruno Mars",
+"year": 2012
+},
+{
+"id": "1kPpge9JDLpcj15qgrPbYX",
+"title": "Good Time",
+"artist": "Owl City, Carly Rae Jepsen",
+"year": 2012
+},
+{
+"id": "4rsW3WCZBGwhHfJWuHRwyT",
+"title": "Home",
+"artist": "Phillip Phillips",
+"year": 2013
+},
+{
+"id": "25zXRQGuwYZdIp88fVZOPC",
+"title": "Wasting All These Tears",
+"artist": "Cassadee Pope",
+"year": 2013
+},
+{
+"id": "3tyPOhuVnt5zd5kGfxbCyL",
+"title": "Where Have You Been",
+"artist": "Rihanna",
+"year": 2011
+},
+{
+"id": "2Xc3NC04rNmRVrsFf0ypRL",
+"title": "We Found Love",
+"artist": "Rihanna, Calvin Harris",
+"year": 2011
+},
+{
+"id": "5Sho3kEbYXopoXPhPACqo7",
+"title": "Cha Cha Slide",
+"artist": "Mr. C",
+"year": 2009
+},
+{
+"id": "6JLcz9UGiVxAmEZXlCucn5",
+"title": "Wobble",
+"artist": "V.I.C.",
+"year": 2008
+},
+{
+"id": "2ENexcMEMsYk0rVJigVD3i",
+"title": "Only Girl (In The World)",
+"artist": "Rihanna",
+"year": 2010
+},
+{
+"id": "4kbj5MwxO1bq9wjT5g9HaA",
+"title": "Shut Up and Dance",
+"artist": "WALK THE MOON",
+"year": 2014
+},
+{
+"id": "62zFEHfAYl5kdHYOivj4BC",
+"title": "International Love (feat. Chris Brown)",
+"artist": "Pitbull, Chris Brown",
+"year": 2011
+},
+{
+"id": "6FE2iI43OZnszFLuLtvvmg",
+"title": "Classic",
+"artist": "MKTO",
+"year": 2012
+},
+{
+"id": "7ySUcLPVX7KudhnmNcgY2D",
+"title": "S&M",
+"artist": "Rihanna",
+"year": 2010
+},
+{
+"id": "0GjEhVFGZW8afUYGChu3Rr",
+"title": "Dancing Queen",
+"artist": "ABBA",
+"year": 1976
+},
+{
+"id": "5R8dQOPq8haW94K7mgERlO",
+"title": "Poker Face",
+"artist": "Lady Gaga",
+"year": 2008
+},
+{
+"id": "0HPD5WQqrq7wPWR7P7Dw1i",
+"title": "TiK ToK",
+"artist": "Kesha",
+"year": 2010
+},
+{
+"id": "0JNdS1n0ifOP25XvhwAMgM",
+"title": "The Edge Of Glory",
+"artist": "Lady Gaga",
+"year": 2011
+},
+{
+"id": "2sEk5R8ErGIFxbZ7rX6S2S",
+"title": "How to Be a Heartbreaker",
+"artist": "MARINA",
+"year": 2012
+},
+{
+"id": "37ZJ0p5Jm13JPevGcx4SkF",
+"title": "Livin' On A Prayer",
+"artist": "Bon Jovi",
+"year": 1986
+},
+{
+"id": "4cluDES4hQEUhmXj6TXkSo",
+"title": "What Makes You Beautiful",
+"artist": "One Direction",
+"year": 2012
+},
+{
+"id": "3avYqdwHKEq8beXbeWCKqJ",
+"title": "Last Friday Night (T.G.I.F.)",
+"artist": "Katy Perry",
+"year": 2010
+},
+{
+"id": "5jzKL4BDMClWqRguW5qZvh",
+"title": "Teenage Dream",
+"artist": "Katy Perry",
+"year": 2010
+},
+{
+"id": "4r6eNCsrZnQWJzzvFh4nlg",
+"title": "Firework",
+"artist": "Katy Perry",
+"year": 2010
+},
+{
+"id": "27tNWlhdAryQY04Gb2ZhUI",
+"title": "Roar",
+"artist": "Katy Perry",
+"year": 2013
+},
+{
+"id": "6r2BECwMgEoRb5yLfp0Hca",
+"title": "Born This Way",
+"artist": "Lady Gaga",
+"year": 2011
+},
+{
+"id": "1gugDOSMREb34Xo0c1PlxM",
+"title": "She Looks So Perfect",
+"artist": "5 Seconds of Summer",
+"year": 2014
+},
+{
+"id": "5T7ZFtCcOgkpjxcuaeZbw0",
+"title": "Best Song Ever",
+"artist": "One Direction",
+"year": 2013
+},
+{
+"id": "6Vh03bkEfXqekWp7Y1UBRb",
+"title": "Live While We're Young",
+"artist": "One Direction",
+"year": 2012
+},
+{
+"id": "3hlksXnvbKogFdPbpO9vel",
+"title": "Super Bass",
+"artist": "Nicki Minaj",
+"year": 2010
+},
+{
+"id": "0LohatbcUXRauoeMlR1jnS",
+"title": "Pound The Alarm",
+"artist": "Nicki Minaj",
+"year": 2011
+},
+{
+"id": "6Z8R6UsFuGXGtiIxiD8ISb",
+"title": "Safe And Sound",
+"artist": "Capital Cities",
+"year": 2013
+},
+{
+"id": "7w87IxuO7BDcJ3YUqCyMTT",
+"title": "Pumped Up Kicks",
+"artist": "Foster The People",
+"year": 2011
+},
+{
+"id": "1jJci4qxiYcOHhQR247rEU",
+"title": "Kids",
+"artist": "MGMT",
+"year": 2007
+},
+{
+"id": "3cHyrEgdyYRjgJKSOiOtcS",
+"title": "Timber",
+"artist": "Pitbull, Kesha",
+"year": 2012
+},
+{
+"id": "6QFCMUUq1T2Vf5sFUXcuQ7",
+"title": "Beauty And A Beat",
+"artist": "Justin Bieber, Nicki Minaj",
+"year": 2012
+},
+{
+"id": "3ZFTkvIE7kyPt6Nu3PEa7V",
+"title": "Hips Don't Lie (feat. Wyclef Jean)",
+"artist": "Shakira, Wyclef Jean",
+"year": 2005
+},
+{
+"id": "1hGy2eLcmC8eKx7qr1tOqx",
+"title": "Beautiful Girls",
+"artist": "Sean Kingston",
+"year": 2007
+},
+{
+"id": "3oDFtOhcN08qeDPAK6MEQG",
+"title": "Boom Boom Pow",
+"artist": "Black Eyed Peas",
+"year": 2009
+},
+{
+"id": "1CZOrmHUUjeDP7N2B4Ba6S",
+"title": "Bad Romance",
+"artist": "Lady Gaga",
+"year": 2009
+},
+{
+"id": "2bLqfJjuC5syrsgDsZfGmn",
+"title": "The Way I Are",
+"artist": "Timbaland, Keri Hilson, D.O.E.",
+"year": 2007
+},
+{
+"id": "557un1HgwYMuqfWGSTmnxw",
+"title": "Single Ladies (Put a Ring on It)",
+"artist": "Beyoncé",
+"year": 2008
+},
+{
+"id": "3MjUtNVVq3C8Fn0MP3zhXa",
+"title": "...Baby One More Time",
+"artist": "Britney Spears",
+"year": 1999
+},
+{
+"id": "7pYfyrMNPn3wtoCyqcTVoI",
+"title": "Moves Like Jagger - Studio Recording From \"The Voice\" Performance",
+"artist": "Maroon 5, Christina Aguilera",
+"year": 2010
+},
+{
+"id": "20I6sIOMTCkB6w7ryavxtO",
+"title": "Call Me Maybe",
+"artist": "Carly Rae Jepsen",
+"year": 2012
+},
+{
+"id": "5D2mYZuzcgjpchVY1pmTPh",
+"title": "Candy Shop",
+"artist": "50 Cent, Olivia",
+"year": 2005
+},
+{
+"id": "2q4rjDy9WhaN3o9MvDbO21",
+"title": "Kiss Me Thru The Phone",
+"artist": "Soulja Boy, Sammie",
+"year": 2008
+},
+{
+"id": "7EQGXaVSyEDsCWKmUcfpLk",
+"title": "Die Young",
+"artist": "Kesha",
+"year": 2012
+},
+{
+"id": "2Cd9iWfcOpGDHLz6tVA3G4",
+"title": "Waka Waka (This Time for Africa) [The Official 2010 FIFA World Cup (TM) Song] (feat. Freshlyground)",
+"artist": "Shakira, Freshlyground",
+"year": 2010
+},
+{
+"id": "0KAiuUOrLTIkzkpfpn9jb9",
+"title": "Drive By",
+"artist": "Train",
+"year": 2012
+},
+{
+"id": "7ElF5zxOwYP4qVSWVvse3W",
+"title": "Break Your Heart",
+"artist": "Taio Cruz",
+"year": 2010
+},
+{
+"id": "5jrdCoLpJSvHHorevXBATy",
+"title": "Dark Horse",
+"artist": "Katy Perry, Juicy J",
+"year": 2013
+},
+{
+"id": "2vwlzO0Qp8kfEtzTsCXfyE",
+"title": "Wrecking Ball",
+"artist": "Miley Cyrus",
+"year": 2013
+},
+{
+"id": "6MtKObWYda2qnNIpJI21uD",
+"title": "Pursuit Of Happiness (Nightmare)",
+"artist": "Kid Cudi, MGMT, Ratatat",
+"year": 2009
+},
+{
+"id": "6nek1Nin9q48AVZcWs9e9D",
+"title": "Paradise",
+"artist": "Coldplay",
+"year": 2011
+},
+{
+"id": "1mea3bSkSGXuIRvnydlB5b",
+"title": "Viva La Vida",
+"artist": "Coldplay",
+"year": 2008
+},
+{
+"id": "5j0McHPthKpOXRr3fBq8M0",
+"title": "Love in This Club (feat. Young Jeezy)",
+"artist": "USHER, Jeezy",
+"year": 2008
+},
+{
+"id": "2Foc5Q5nqNiosCNqttzHof",
+"title": "Get Lucky (Radio Edit) [feat. Pharrell Williams and Nile Rodgers]",
+"artist": "Daft Punk, Pharrell Williams, Nile Rodgers",
+"year": 2013
+},
+{
+"id": "5AyL2kgLtTWEu3qO3B9SqK",
+"title": "Like A G6",
+"artist": "Far East Movement, The Cataracs, DEV",
+"year": 2010
+},
+{
+"id": "0mywfaXMXZB4Vh9yruHI9Z",
+"title": "Bang Bang",
+"artist": "Jessie J, Ariana Grande, Nicki Minaj",
+"year": 2014
+},
+{
+"id": "3180WDzph4WrS4sLSNcGfa",
+"title": "Wings",
+"artist": "Little Mix",
+"year": 2012
+},
+{
+"id": "4DMPn1rEujpIJIvjy9HKV8",
+"title": "Scream & Shout",
+"artist": "will.i.am, Britney Spears",
+"year": 2013
+},
+{
+"id": "6cpk00i5TxCqSeqNi2HuIe",
+"title": "One More Night",
+"artist": "Maroon 5",
+"year": 2012
+},
+{
+"id": "2Z8WuEywRWYTKe1NybPQEW",
+"title": "Ride",
+"artist": "Twenty One Pilots",
+"year": 2015
+},
+{
+"id": "0VwNdo84DaVYLIkbVO86ND",
+"title": "We Are Never Ever Getting Back Together",
+"artist": "Taylor Swift",
+"year": 2012
+},
+{
+"id": "2yPoXCs7BSIUrucMdK5PzV",
+"title": "Umbrella",
+"artist": "Rihanna, JAŸ-Z",
+"year": 2007
+},
+{
+"id": "6s8nHXTJVqFjXE4yVZPDHR",
+"title": "Troublemaker (feat. Flo Rida)",
+"artist": "Olly Murs, Flo Rida",
+"year": 2012
+},
+{
+"id": "3LUWWox8YYykohBbHUrrxd",
+"title": "We R Who We R",
+"artist": "Kesha",
+"year": 2010
+},
+{
+"id": "6FB3v4YcR57y4tXFcdxI1E",
+"title": "I Knew You Were Trouble.",
+"artist": "Taylor Swift",
+"year": 2012
+},
+{
+"id": "2i0AUcEnsDm3dsqLrFWUCq",
+"title": "Tonight Tonight",
+"artist": "Hot Chelle Rae",
+"year": 2011
+},
+{
+"id": "0Hf4aIJpsN4Os2f0y0VqWl",
+"title": "Feel This Moment (feat. Christina Aguilera)",
+"artist": "Pitbull, Christina Aguilera",
+"year": 2012
+},
+{
+"id": "5yDL13y5giogKs2fSNf7sj",
+"title": "Glad You Came",
+"artist": "The Wanted",
+"year": 2011
+},
+{
+"id": "1NpW5kyvO4XrNJ3rnfcNy3",
+"title": "Wild Ones (feat. Sia)",
+"artist": "Flo Rida, Sia",
+"year": 2012
+},
+{
+"id": "6yARPLK0PV4heEyh7pVMGz",
+"title": "Part Of Me",
+"artist": "Katy Perry",
+"year": 2012
+},
+{
+"id": "76hfruVvmfQbw0eYn1nmeC",
+"title": "Cake By The Ocean",
+"artist": "DNCE",
+"year": 2016
+},
+{
+"id": "32OlwWuMpZ6b0aN2RZOeMS",
+"title": "Uptown Funk (feat. Bruno Mars)",
+"artist": "Mark Ronson, Bruno Mars",
+"year": 2015
+},
+{
+"id": "5jE48hhRu8E6zBDPRSkEq7",
+"title": "All About That Bass",
+"artist": "Meghan Trainor",
+"year": 2015
+},
+{
+"id": "0obBFrPYkSoBJbvHfUIhkv",
+"title": "Sexy And I Know It",
+"artist": "LMFAO",
+"year": 2011
+},
+{
+"id": "794F99D5BQHS5ZGRXAs7I5",
+"title": "Anaconda",
+"artist": "Nicki Minaj",
+"year": 2014
+},
+{
+"id": "76N7FdzCI9OsiUnzJVLY2m",
+"title": "Rumour Has It",
+"artist": "Adele",
+"year": 2011
+},
+{
+"id": "4jL6WWKFDqCOPo2hC3VhSS",
+"title": "Water Under the Bridge",
+"artist": "Adele",
+"year": 2015
+},
+{
+"id": "6t6oULCRS6hnI7rm0h5gwl",
+"title": "Some Nights",
+"artist": "fun.",
+"year": 2012
+},
+{
+"id": "3gbBpTdY8lnQwqxNCcf795",
+"title": "Pompeii",
+"artist": "Bastille",
+"year": 2013
+},
+{
+"id": "4P7VFiaZb3xrXoqGwZXC3J",
+"title": "Lollipop",
+"artist": "Lil Wayne, Static Major",
+"year": 2008
+},
+{
+"id": "0QkWikH5Z3U0f79T9iuF6c",
+"title": "Judas",
+"artist": "Lady Gaga",
+"year": 2011
+},
+{
+"id": "7fPyCCiXVwbzPQ1MtoUChl",
+"title": "Hide Away",
+"artist": "Daya",
+"year": 2016
+},
+{
+"id": "6hmhG1b4LEyNuashVvuIAo",
+"title": "Never Forget You",
+"artist": "Zara Larsson, MNEK",
+"year": 2017
+},
+{
+"id": "5Z2MiIZ5I3jJvvmeWMLbOQ",
+"title": "Escapism.",
+"artist": "RAYE, 070 Shake",
+"year": 2022
+},
+{
+"id": "3s4U7OHV7gnj42VV72eSZ6",
+"title": "Rather Be (feat. Jess Glynne)",
+"artist": "Clean Bandit, Jess Glynne",
+"year": 2014
+},
+{
+"id": "6ce41JVa6KFaryfmC2bu2W",
+"title": "22",
+"artist": "Taylor Swift",
+"year": 2012
+},
+{
+"id": "6ebkx7Q5tTxrCxKq4GYj0Y",
+"title": "Club Can't Handle Me (feat. David Guetta)",
+"artist": "Flo Rida, David Guetta",
+"year": 2010
+},
+{
+"id": "2ajhenDRiiAnCHHjsIOHhJ",
+"title": "Laffy Taffy",
+"artist": "D4L",
+"year": 2005
+},
+{
+"id": "63rbP24OzfaQCJjsHWZXnY",
+"title": "Where Them Girls At (feat. Nicki Minaj & Flo Rida)",
+"artist": "David Guetta, Flo Rida, Nicki Minaj",
+"year": 2011
+},
+{
+"id": "4bBrKDo8rchikwZOtmXbIH",
+"title": "The Night Is Still Young",
+"artist": "Nicki Minaj",
+"year": 2014
+},
+{
+"id": "4MRT0dDbhqFKl67WzhUbSw",
+"title": "Only",
+"artist": "Nicki Minaj, Drake, Lil Wayne, Chris Brown",
+"year": 2014
+},
+{
+"id": "2Sh4sAOfnSHEVKFyysxzat",
+"title": "Can't Remember to Forget You (feat. Rihanna)",
+"artist": "Shakira, Rihanna",
+"year": 2014
+},
+{
+"id": "0k2GOhqsrxDTAbFFSdNJjT",
+"title": "Temperature",
+"artist": "Sean Paul",
+"year": 2005
+},
+{
+"id": "6bK9BH9Ts8Gj5JFvnQkzak",
+"title": "Get Busy",
+"artist": "Sean Paul",
+"year": 2022
+},
+{
+"id": "228BxWXUYQPJrJYHDLOHkj",
+"title": "Gasolina",
+"artist": "Daddy Yankee",
+"year": 2004
+},
+{
+"id": "1Jo0Zg7XlrA6z0mFTZVdkn",
+"title": "Don't Stop The Music",
+"artist": "Rihanna",
+"year": 2007
+},
+{
+"id": "0O45fw2L5vsWpdsOdXwNAR",
+"title": "SexyBack (feat. Timbaland)",
+"artist": "Justin Timberlake, Timbaland",
+"year": 2006
+},
+{
+"id": "6I9VzXrHxO9rA9A5euc8Ak",
+"title": "Toxic",
+"artist": "Britney Spears",
+"year": 2003
+},
+{
+"id": "4fixebDZAVToLbUCuEloa2",
+"title": "Womanizer",
+"artist": "Britney Spears",
+"year": 2008
+},
+{
+"id": "4wH4dJgrsxONID6KS2tDQM",
+"title": "Maneater",
+"artist": "Nelly Furtado",
+"year": 2006
+},
+{
+"id": "4QdX6pmNnJ5cleufWQIr5D",
+"title": "Shut Up And Drive",
+"artist": "Rihanna",
+"year": 2007
+},
+{
+"id": "1SAkL1mYNJlaqnBQxVZrRl",
+"title": "Baby Got Back",
+"artist": "Sir Mix-A-Lot",
+"year": 1992
+},
+{
+"id": "2NBQmPrOEEjA8VbeWOQGxO",
+"title": "Drop It Like It's Hot",
+"artist": "Snoop Dogg, Pharrell Williams",
+"year": 2004
+},
+{
+"id": "6x4tKaOzfNJpEJHySoiJcs",
+"title": "Mambo No. 5 (a Little Bit of...)",
+"artist": "Lou Bega",
+"year": 1999
+},
+{
+"id": "6HZ9VeI5IRFCNQLXhpF4bq",
+"title": "I Love It (feat. Charli XCX)",
+"artist": "Icona Pop, Charli xcx",
+"year": 2013
+},
+{
+"id": "2yEHX6MqAXPyD7bm47A2Br",
+"title": "Pump It Louder",
+"artist": "Tiësto, Black Eyed Peas",
+"year": 2022
+},
+{
+"id": "6btyEL6NwUa97Nex9cZFvo",
+"title": "Pump It",
+"artist": "Black Eyed Peas",
+"year": 2005
+},
+{
+"id": "4hfIVhq0F0zFUcrbecsYmo",
+"title": "Let's Get It Started - Spike Mix",
+"artist": "Black Eyed Peas",
+"year": 2003
+},
+{
+"id": "22skzmqfdWrjJylampe0kt",
+"title": "Can't Hold Us (feat. Ray Dalton)",
+"artist": "Macklemore, Ryan Lewis, Macklemore & Ryan Lewis, Ray Dalton",
+"year": 2012
+},
+{
+"id": "4y1LsJpmMti1PfRQV9AWWe",
+"title": "Girls Just Want to Have Fun",
+"artist": "Cyndi Lauper",
+"year": 1983
+},
+{
+"id": "1ixbwbeBi5ufN4noUKmW5a",
+"title": "Paper Planes",
+"artist": "M.I.A.",
+"year": 2007
+},
+{
+"id": "4MeDnO5yA2Zi6IMlVApRci",
+"title": "Freek-A-Leek",
+"artist": "Petey Pablo",
+"year": 2004
+},
+{
+"id": "7i7UIbm5E0DD7aSOYvwp2v",
+"title": "Oh (feat. Ludacris)",
+"artist": "Ciara, Ludacris",
+"year": 2004
+},
+{
+"id": "4AYX69oFP3UOS1CFmV9UfO",
+"title": "Bottoms Up (feat. Nicki Minaj)",
+"artist": "Trey Songz, Nicki Minaj",
+"year": 2010
+},
+{
+"id": "4P6BuLsqtg5uISdE77ypI9",
+"title": "Ayy Ladies (feat. Tyga)",
+"artist": "Travis Porter, Tyga",
+"year": 2012
+},
+{
+"id": "03tqyYWC9Um2ZqU0ZN849H",
+"title": "No Hands (feat. Roscoe Dash & Wale)",
+"artist": "Waka Flocka Flame, Roscoe Dash, Wale",
+"year": 2010
+},
+{
+"id": "6VWUOFXGwH1OgyPrfRONrn",
+"title": "Bring It Back",
+"artist": "Travis Porter",
+"year": 2012
+},
+{
+"id": "7cVmKBwzPsh4Fmb6SplfEm",
+"title": "Lean Wit It, Rock Wit It",
+"artist": "Dem Franchize Boyz, Peanut, Charlay",
+"year": 2006
+},
+{
+"id": "1IYaMVfidzSfvCUZYXhsU1",
+"title": "Party Like A Rock Star",
+"artist": "SHOP BOYZ",
+"year": 2007
+},
+{
+"id": "1csF3mqDAQ33FuLJhV4ESS",
+"title": "Wipe Me Down (feat. Foxx, Webbie & Boosie Badazz) - Remix",
+"artist": "Trill Family, Boosie Badazz, Webbie, Foxx",
+"year": 2007
+},
+{
+"id": "7IxHyB6UoZW8EARDonolT2",
+"title": "Get Silly",
+"artist": "V.I.C.",
+"year": 2008
+},
+{
+"id": "40YcuQysJ0KlGQTeGUosTC",
+"title": "Me, Myself & I",
+"artist": "G-Eazy, Bebe Rexha",
+"year": 2015
+},
+{
+"id": "1Y4ZdPOOgCUhBcKZOrUFiS",
+"title": "Lip Gloss",
+"artist": "Lil Mama",
+"year": 2007
+},
+{
+"id": "3GpbwCm3YxiWDvy29Uo3vP",
+"title": "Right Round",
+"artist": "Flo Rida, Kesha",
+"year": 2009
+},
+{
+"id": "6lV2MSQmRIkycDScNtrBXO",
+"title": "Airplanes (feat. Hayley Williams of Paramore)",
+"artist": "B.o.B, Hayley Williams",
+"year": 2010
+},
+{
+"id": "4fHDlIntTsRGSyTg5UYZYC",
+"title": "Banana Boat (Day-O)",
+"artist": "Harry Belafonte",
+"year": 1956
+},
+{
+"id": "20FZrLl9zSbO9b3DhaqO6M",
+"title": "23",
+"artist": "Mike WiLL Made-It, Miley Cyrus, Wiz Khalifa, Juicy J",
+"year": 2013
+},
+{
+"id": "4S1VYqwfkLit9mKVY3MXoo",
+"title": "Forever Young",
+"artist": "Alphaville",
+"year": 1984
+},
+{
+"id": "2gam98EZKrF9XuOkU13ApN",
+"title": "Promiscuous",
+"artist": "Nelly Furtado, Timbaland",
+"year": 2006
+},
+{
+"id": "3rfhI32Il2hVRKDkuGeeen",
+"title": "Hey Baby (Drop It to the Floor) (feat. T-Pain)",
+"artist": "Pitbull, T-Pain",
+"year": 2011
+},
+{
+"id": "4DMKwE2E2iYDKY01C335Uw",
+"title": "Carry on Wayward Son",
+"artist": "Kansas",
+"year": 1976
+},
+{
+"id": "0vOkmmJEtjuFZDzrQSFzEE",
+"title": "Hit Me With Your Best Shot",
+"artist": "Pat Benatar",
+"year": 1980
+},
+{
+"id": "34MJ07N9Bhu6iKPaxSVnCT",
+"title": "Neon Lights",
+"artist": "Demi Lovato",
+"year": 2013
+},
+{
+"id": "3B54sVLJ402zGa6Xm4YGNe",
+"title": "Unforgettable",
+"artist": "French Montana, Swae Lee",
+"year": 2017
+},
+{
+"id": "13P5rwmk2EsoFRIz9UCeh9",
+"title": "Cool Kids",
+"artist": "Echosmith",
+"year": 2013
+},
+{
+"id": "7gUpO6td4OOnu0Lf9vhcIV",
+"title": "Lights - Single Version",
+"artist": "Ellie Goulding",
+"year": 2010
+},
+{
+"id": "1gihuPhrLraKYrJMAEONyc",
+"title": "Feel So Close - Radio Edit",
+"artist": "Calvin Harris",
+"year": 2012
+},
+{
+"id": "7MmG8p0F9N3C4AXdK6o6Eb",
+"title": "Outside (feat. Ellie Goulding)",
+"artist": "Calvin Harris, Ellie Goulding",
+"year": 2014
+},
+{
+"id": "07nH4ifBxUB4lZcsf44Brn",
+"title": "Blame (feat. John Newman)",
+"artist": "Calvin Harris, John Newman",
+"year": 2014
+},
+{
+"id": "3ejfcz0QPyV717Vd3ta04V",
+"title": "My Way",
+"artist": "Calvin Harris",
+"year": 2024
+},
+{
+"id": "23L5CiUhw2jV1OIMwthR3S",
+"title": "In the Name of Love",
+"artist": "Martin Garrix, Bebe Rexha",
+"year": 2016
+},
+{
+"id": "4HlFJV71xXKIGcU3kRyttv",
+"title": "Hey, Soul Sister",
+"artist": "Train",
+"year": 2010
+},
+{
+"id": "3DamFFqW32WihKkTVlwTYQ",
+"title": "Fireflies",
+"artist": "Owl City",
+"year": 2009
+},
+{
+"id": "1oew3nFNY3vMacJAsvry0S",
+"title": "Me And My Broken Heart",
+"artist": "Rixton",
+"year": 2014
+},
+{
+"id": "5zUQZjVB6bfewBXWqsP9PY",
+"title": "Here",
+"artist": "Alessia Cara",
+"year": 2015
+},
+{
+"id": "6qOdqu0Nay3m8NhKc2v57p",
+"title": "Smoke Clears",
+"artist": "Andy Grammer",
+"year": 2017
+},
+{
+"id": "0Y1MWB026LYxGvhq4EcMiC",
+"title": "Boom Clap",
+"artist": "Charli xcx",
+"year": 2014
+},
+{
+"id": "1o1Pny4JcE3LdUBeBedbm6",
+"title": "White Walls (feat. ScHoolboy Q & Hollis)",
+"artist": "Macklemore & Ryan Lewis, Macklemore, Ryan Lewis, Hollis, ScHoolboy Q",
+"year": 2012
+},
+{
+"id": "7vGuf3Y35N4wmASOKLUVVU",
+"title": "Silence",
+"artist": "Marshmello, Khalid",
+"year": 2017
+},
+{
+"id": "0KQx6HOpJueiSkztcS0r7D",
+"title": "Fallin'",
+"artist": "Alicia Keys",
+"year": 2001
+},
+{
+"id": "0KQ1LhU7vGiXqn7eAw1nfl",
+"title": "Monster",
+"artist": "Meg & Dia",
+"year": 2006
+},
+{
+"id": "61Qhe2mHSLhUE04QeK4lkD",
+"title": "Breakaway",
+"artist": "Kelly Clarkson",
+"year": 2004
+},
+{
+"id": "3xrn9i8zhNZsTtcoWgQEAd",
+"title": "Since U Been Gone",
+"artist": "Kelly Clarkson",
+"year": 2004
+},
+{
+"id": "4E6cwWJWZw2zWf7VFbH7wf",
+"title": "Love Song",
+"artist": "Sara Bareilles",
+"year": 2007
+},
+{
+"id": "1tAutlhI9FwnKn7fVgmd5P",
+"title": "Without You (feat. Usher)",
+"artist": "David Guetta, USHER",
+"year": 2011
+},
+{
+"id": "7pNC5ZIKtwUK0ReSpM3P9f",
+"title": "Black Widow",
+"artist": "Iggy Azalea, Rita Ora",
+"year": 2014
+},
+{
+"id": "1oHClQEgDmmbcEx12Kc5nZ",
+"title": "4 Minutes (feat. Justin Timberlake & Timbaland)",
+"artist": "Madonna, Justin Timberlake, Timbaland",
+"year": 2009
+},
+{
+"id": "0AKAxdNkwq9ZxRdW1DN9zW",
+"title": "Behind These Hazel Eyes",
+"artist": "Kelly Clarkson",
+"year": 2004
+},
+{
+"id": "009ImBOrIUlWgla8U05RAC",
+"title": "Unconditionally",
+"artist": "Katy Perry",
+"year": 2013
+},
+{
+"id": "1z9kQ14XBSN0r2v6fx4IdG",
+"title": "Diamonds",
+"artist": "Rihanna",
+"year": 2012
+},
+{
+"id": "14gdERIqymApVn9vcsbmZ3",
+"title": "Never Be Like You (feat. Kai)",
+"artist": "Flume, kai",
+"year": 2016
+},
+{
+"id": "4jA9iztK8seGSGo05lJ0Cu",
+"title": "Half On a Sack",
+"artist": "Three 6 Mafia",
+"year": 2006
+},
+{
+"id": "3lUYO6zvXI88sNDpyKvIJ2",
+"title": "Or What",
+"artist": "NLE Choppa, 41, Kyle Richh",
+"year": 2024
+},
+{
+"id": "5BmB3OaQyYXCqRyN8iR2Yi",
+"title": "SLUT ME OUT",
+"artist": "NLE Choppa",
+"year": 2022
+},
+{
+"id": "22yRHdYBLZMi7xnvBioqkP",
+"title": "SLUT ME OUT 2",
+"artist": "NLE Choppa",
+"year": 2024
+},
+{
+"id": "41Fflg7qHiVOD6dEPvsCzO",
+"title": "Worth It (feat. Kid Ink)",
+"artist": "Fifth Harmony, Kid Ink",
+"year": 2015
+},
+{
+"id": "7FCsancbnLoZrmL6bX6Yti",
+"title": "SLUT ME OUT 3 (feat. Carey Washington)",
+"artist": "NLE Choppa, Whethan, Carey Washington",
+"year": 2024
+},
+{
+"id": "3cfOd4CMv2snFaKAnMdnvK",
+"title": "All Star",
+"artist": "Smash Mouth",
+"year": 1999
+},
+{
+"id": "5ORf8BZMbq4xN9kiumrPcQ",
+"title": "Round of Applause (feat. Drake)",
+"artist": "Waka Flocka Flame, Drake",
+"year": 2012
+},
+{
+"id": "36ux3YuUsGTWPT8fXclS45",
+"title": "E.T.",
+"artist": "Katy Perry, Kanye West",
+"year": 2012
+},
+{
+"id": "6LoQHIo74tOzQ8EsLEkhgF",
+"title": "Come & Get It",
+"artist": "Selena Gomez",
+"year": 2013
+},
+{
+"id": "3pYDZTJM2tVBUhIRifWVzI",
+"title": "Blow",
+"artist": "Kesha",
+"year": 2010
+},
+{
+"id": "5ka2ajep9OAvU5Sgduhiex",
+"title": "Applause",
+"artist": "Lady Gaga",
+"year": 2013
+},
+{
+"id": "2hdy9Wt9qp7M7d0U3ossu2",
+"title": "If U Seek Amy",
+"artist": "Britney Spears",
+"year": 2008
+},
+{
+"id": "3JTMWdhcJPiegDSe7SvZS3",
+"title": "Cannibal",
+"artist": "Kesha",
+"year": 2010
+},
+{
+"id": "2jATUzETZL49e6SywauZKE",
+"title": "Va Va Voom",
+"artist": "Nicki Minaj",
+"year": 2012
+},
+{
+"id": "2WgyOP8Z1D6GQYumCwH4Dk",
+"title": "Monster",
+"artist": "Lady Gaga",
+"year": 2009
+},
+{
+"id": "4KZAsdL0PeGvmPbSr0hyG4",
+"title": "Government Hooker",
+"artist": "Lady Gaga",
+"year": 2011
+},
+{
+"id": "7jk7gqyEonmVVYahZN5zhW",
+"title": "Circus",
+"artist": "Britney Spears",
+"year": 2008
+},
+{
+"id": "6ic8OlLUNEATToEFU3xmaH",
+"title": "Gimme More",
+"artist": "Britney Spears",
+"year": 2007
+},
+{
+"id": "07FkzikE6FuHIa8Ma7zJGc",
+"title": "Lie",
+"artist": "NF",
+"year": 2017
+},
+{
+"id": "1fidCEsYlaVE3pHwKCvpFZ",
+"title": "Am I Wrong",
+"artist": "Nico & Vinz",
+"year": 2014
+},
+{
+"id": "22mek4IiqubGD9ctzxc69s",
+"title": "How Deep Is Your Love",
+"artist": "Calvin Harris, Disciples",
+"year": 2015
+},
+{
+"id": "7BKLCZ1jbUBVqRi2FVlTVw",
+"title": "Closer",
+"artist": "The Chainsmokers, Halsey",
+"year": 2016
+},
+{
+"id": "7zsXy7vlHdItvUSH8EwQss",
+"title": "Cold Water",
+"artist": "Major Lazer, Justin Bieber, MØ",
+"year": 2016
+},
+{
+"id": "46lFttIf5hnUZMGvjK0Wxo",
+"title": "Runaway (U & I)",
+"artist": "Galantis",
+"year": 2015
+},
+{
+"id": "6f9XZFRFprWRCNytbXF4ib",
+"title": "Tubthumping (I Get Knocked Down)",
+"artist": "Dubish Heroes",
+"year": 2015
+},
+{
+"id": "48RrDBpOSSl1aLVCalGl5C",
+"title": "The Monster",
+"artist": "Eminem, Rihanna",
+"year": 2013
+},
+{
+"id": "6dFcL5hsy8dy0RCFx7f5FD",
+"title": "Fake ID (feat. Gretchen Wilson)",
+"artist": "Big & Rich, Gretchen Wilson",
+"year": 2011
+},
+{
+"id": "7vidktgNZFQylTgH1GEnMs",
+"title": "Cold as Ice",
+"artist": "Foreigner",
+"year": 1977
+},
+{
+"id": "4iHrXZX4AKJOW58civjs1t",
+"title": "Church Clap",
+"artist": "KB, Lecrae",
+"year": 2012
+},
+{
+"id": "2P4OICZRVAQcYAV2JReRfj",
+"title": "Waiting For Love",
+"artist": "Avicii",
+"year": 2015
+},
+{
+"id": "26rdOwwjC2UnweK3xeS58u",
+"title": "GDFR (feat. Sage the Gemini & Lookas)",
+"artist": "Flo Rida, Sage The Gemini, Lookas",
+"year": 2015
+},
+{
+"id": "66ZcOcouenzZEnzTJvoFmH",
+"title": "The Sweet Escape",
+"artist": "Gwen Stefani, Akon",
+"year": 2006
+},
+{
+"id": "4KTtYhxFtFL7mBwnjkKfLm",
+"title": "Glamorous",
+"artist": "Fergie, Ludacris",
+"year": 2006
+},
+{
+"id": "0Nk7bSn0MItonkR0GNs3mj",
+"title": "The Walker",
+"artist": "Fitz and The Tantrums",
+"year": 2013
+},
+{
+"id": "0vbtURX4qv1l7besfwmnD8",
+"title": "I Took A Pill In Ibiza - Seeb Remix",
+"artist": "Mike Posner, Seeb",
+"year": 2016
+},
+{
+"id": "7GCElX2eJA5t0AFWw3WzKn",
+"title": "This Is How We Do",
+"artist": "Katy Perry",
+"year": 2013
+},
+{
+"id": "4J7CKHCF3mdL4diUsmW8lq",
+"title": "Under Control (feat. Hurts)",
+"artist": "Calvin Harris, Alesso, Hurts",
+"year": 2014
+},
+{
+"id": "24LS4lQShWyixJ0ZrJXfJ5",
+"title": "Sweet Nothing (feat. Florence Welch)",
+"artist": "Calvin Harris, Florence Welch",
+"year": 2012
+},
+{
+"id": "5a7NdkF09AfD0H607eiOkX",
+"title": "On My Mind",
+"artist": "Ellie Goulding",
+"year": 2015
+},
+{
+"id": "5h2nC1QYVpK0AJra70Ja3p",
+"title": "L.A.LOVE (la la) [feat. YG]",
+"artist": "Fergie, YG",
+"year": 2017
+},
+{
+"id": "1DunhgeZSEgWiIYbHqXl0c",
+"title": "Latch",
+"artist": "Disclosure, Sam Smith",
+"year": 2013
+},
+{
+"id": "2VjrFvthQjw7BS8aS4VdZi",
+"title": "Rattlin' Bog",
+"artist": "Carlyle Fraser",
+"year": 2013
+},
+{
+"id": "28GUjBGqZVcAV4PHSYzkj2",
+"title": "So Good",
+"artist": "B.o.B",
+"year": 2012
+},
+{
+"id": "4eQznxonJdR6NEksFNHMCT",
+"title": "Something Big",
+"artist": "Shawn Mendes",
+"year": 2015
+},
+{
+"id": "4dVpf9jZjcORqGTLUaeYj9",
+"title": "Plain Jane",
+"artist": "A$AP Ferg",
+"year": 2017
+},
+{
+"id": "1A5V1sxyCLpKJezp75tUXn",
+"title": "Closing Time",
+"artist": "Semisonic",
+"year": 2003
+},
+{
+"id": "3ZZq9396zv8pcn5GYVhxUi",
+"title": "Down Under",
+"artist": "Men At Work",
+"year": 1981
+},
+{
+"id": "6zeeWid2sgw4lap2jV61PZ",
+"title": "Better",
+"artist": "Khalid",
+"year": 2018
+},
+{
+"id": "0XqUVpsUCoXZgT88JBgW6u",
+"title": "Damn I Love Miami",
+"artist": "Pitbull, Lil Jon",
+"year": 2020
+},
+{
+"id": "3vu8NXAryXrNG8ICj71Buq",
+"title": "Freak The Freak Out (feat. Victoria Justice)",
+"artist": "Victorious Cast, Victoria Justice",
+"year": 2011
+},
+{
+"id": "2MvvoeRt8NcOXWESkxWn3g",
+"title": "Ribs",
+"artist": "Lorde",
+"year": 2013
+},
+{
+"id": "4zmXWmILSBkn7gTvIyCiNi",
+"title": "bad thing (bunny hop)",
+"artist": "Ariana Grande",
+"year": 2026
+},
+{
+"id": "12KUFSHFgT0XCoiSlvdQi4",
+"title": "Break Free",
+"artist": "Ariana Grande, Zedd",
+"year": 2014
+},
+{
+"id": "76FZM38RC8XaAjJ77CVTNe",
+"title": "Into You",
+"artist": "Ariana Grande",
+"year": 2016
+},
+{
+"id": "0lizgQ7Qw35od7CYaoMBZb",
+"title": "Santa Tell Me",
+"artist": "Ariana Grande",
+"year": 2014
+},
+{
+"id": "3iy2QuCtCzpWnR6tia39AB",
+"title": "hate that i made you love me",
+"artist": "Ariana Grande",
+"year": 2026
+},
+{
+"id": "51ZQ1vr10ffzbwIjDCwqm4",
+"title": "we can't be friends (wait for your love)",
+"artist": "Ariana Grande",
+"year": 2024
+},
+{
+"id": "7xoUc6faLbCqZO6fQEYprd",
+"title": "One Last Time",
+"artist": "Ariana Grande",
+"year": 2014
+},
+{
+"id": "6ocbgoVGwYJhOv1GgI9NsF",
+"title": "7 rings",
+"artist": "Ariana Grande",
+"year": 2019
+},
+{
+"id": "7oAuqs6akGnPU3Tb00ZmyM",
+"title": "All Night",
+"artist": "Beyoncé",
+"year": 2016
+},
+{
+"id": "4t9PBD27dndlf6YMBK2ROc",
+"title": "Track 10",
+"artist": "Charli xcx",
+"year": 2017
+},
+{
+"id": "4w2GLmK2wnioVnb5CPQeex",
+"title": "360",
+"artist": "Charli xcx",
+"year": 2024
+},
+{
+"id": "2CvOqDpQIMw69cCzWqr5yr",
+"title": "Halo",
+"artist": "Beyoncé",
+"year": 2008
+},
+{
+"id": "0TwBtDAWpkpM3srywFVOV5",
+"title": "Crazy In Love (feat. JAŸ-Z)",
+"artist": "Beyoncé, JAŸ-Z",
+"year": 2003
+},
+{
+"id": "3E7dfMvvCLUddWissuqMwr",
+"title": "Party In The U.S.A.",
+"artist": "Miley Cyrus",
+"year": 2009
+},
+{
+"id": "7vS3Y0IKjde7Xg85LWIEdP",
+"title": "Problem",
+"artist": "Ariana Grande, Iggy Azalea",
+"year": 2014
+},
+{
+"id": "2fQxE0jVrjNMT9oJAXtSJR",
+"title": "Domino",
+"artist": "Jessie J",
+"year": 2011
+},
+{
+"id": "2y4lAQpi5VTNLu2ldeTdUH",
+"title": "We Can't Stop",
+"artist": "Miley Cyrus",
+"year": 2013
+},
+{
+"id": "1uigwk5hNV84zRd5YQQRTk",
+"title": "Pocketful of Sunshine",
+"artist": "Natasha Bedingfield",
+"year": 2007
+},
+{
+"id": "42tYHqMxXxXHAAWqLaoOfQ",
+"title": "MacArthur Park - Single Version",
+"artist": "Donna Summer",
+"year": 1979
+},
+{
+"id": "1vCBk33l9HaWp5FOnhSGxk",
+"title": "I Feel Love",
+"artist": "Donna Summer",
+"year": 1977
+},
+{
+"id": "2zMJN9JvDlvGP4jB03l1Bz",
+"title": "Hot Stuff",
+"artist": "Donna Summer",
+"year": 1979
+},
+{
+"id": "2goLsvvODILDzeeiT4dAoR",
+"title": "Believe",
+"artist": "Cher",
+"year": 1998
+},
+{
+"id": "4Cna7QxOOTNnylVHLtShCi",
+"title": "Human Nature",
+"artist": "Madonna",
+"year": 1994
+},
+{
+"id": "2v7ywbUzCgcVohHaKUcacV",
+"title": "Like a Prayer",
+"artist": "Madonna",
+"year": 1989
+},
+{
+"id": "3y2Y3Bc6GDxAWAMIpbW7RU",
+"title": "Into the Groove",
+"artist": "Madonna",
+"year": 1985
+},
+{
+"id": "3850dYVgOFIXJh5U4BFEWH",
+"title": "Hung Up",
+"artist": "Madonna",
+"year": 2005
+},
+{
+"id": "7j5TIXPi0cCbSSqItmbyZy",
+"title": "Vogue",
+"artist": "Madonna",
+"year": 1990
+},
+{
+"id": "7bkyXSi4GtVfD7itZRUR3e",
+"title": "Material Girl",
+"artist": "Madonna",
+"year": 1984
+},
+{
+"id": "5EGPf0nqO7vEIwsOX6Er98",
+"title": "Obsessed",
+"artist": "Mariah Carey",
+"year": 2009
+},
+{
+"id": "3RSpK5Y0y5tl25qvssrwJ6",
+"title": "My All",
+"artist": "Mariah Carey",
+"year": 1997
+},
+{
+"id": "67wewfYRTUs6OxfmgGfRho",
+"title": "Sugardaddy",
+"artist": "Roxy Dekker",
+"year": 2025
+},
+{
+"id": "0ofHAoxe9vBkTCp2UQIavz",
+"title": "Dreams - 2004 Remaster",
+"artist": "Fleetwood Mac",
+"year": 1977
+},
+{
+"id": "19Ym5Sg0YyOCa6ao21bdoG",
+"title": "Gypsy",
+"artist": "Fleetwood Mac",
+"year": 1988
+},
+{
+"id": "3m3IHMCpD70HdqPzdeppVU",
+"title": "Drugsprobleem",
+"artist": "Lil Kleine",
+"year": 2026
+},
+{
+"id": "3oL3XRtkP1WVbMxf7dtTdu",
+"title": "The One That Got Away",
+"artist": "Katy Perry",
+"year": 2012
+},
+{
+"id": "5fQBa4wkmq28xpSLOQ202K",
+"title": "Normal Girl",
+"artist": "SZA",
+"year": 2017
+},
+{
+"id": "76iUSvF96Plu0764Jjc6xL",
+"title": "Cockiness (Love It)",
+"artist": "Rihanna",
+"year": 2011
+},
+{
+"id": "0eqH0ALoDQevq59YcQ53KE",
+"title": "Hollaback Girl",
+"artist": "Gwen Stefani",
+"year": 2004
+},
+{
+"id": "6Q44rxzH39y2tjic98Spo5",
+"title": "Fergalicious",
+"artist": "Fergie, will.i.am",
+"year": 2006
+},
+{
+"id": "7K2IeEefMiK8sDL8RBvXw2",
+"title": "London Bridge",
+"artist": "Fergie",
+"year": 2006
+},
+{
+"id": "4DiAkKE5MEhqVCt7B5uAG8",
+"title": "BAD TIMES",
+"artist": "Imael Angel, Cali Bee",
+"year": 2026
+},
+{
+"id": "1qPbGZqppFwLwcBC1JQ6Vr",
+"title": "Wonderwall",
+"artist": "Oasis",
+"year": 1995
+},
+{
+"id": "70C4NyhjD5OZUMzvWZ3njJ",
+"title": "Piano Man",
+"artist": "Billy Joel",
+"year": 1973
+},
+{
+"id": "1uvyZBs4IZYRebHIB1747m",
+"title": "Purple Rain",
+"artist": "Prince",
+"year": 1984
+},
+{
+"id": "314QzMOrpNUqWBUozYshf6",
+"title": "Buttons",
+"artist": "The Pussycat Dolls",
+"year": 2005
+},
+{
+"id": "4PEGwWH4tL6H7dGl4uVSPg",
+"title": "Like a Tattoo",
+"artist": "Sade",
+"year": 1992
+},
+{
+"id": "4w3tQBXhn5345eUXDGBWZG",
+"title": "9 to 5",
+"artist": "Dolly Parton",
+"year": 1980
+},
+{
+"id": "2374M0fQpWi3dLnB54qaLX",
+"title": "Africa",
+"artist": "TOTO",
+"year": 1982
+},
+{
+"id": "7L2eFj0KFJDmHTPMUL4ZxR",
+"title": "Holding Out for a Hero - From \"Footloose\" Soundtrack",
+"artist": "Bonnie Tyler",
+"year": 1984
+},
+{
+"id": "6xdLJrVj4vIXwhuG8TMopk",
+"title": "Crazy Little Thing Called Love - Remastered 2011",
+"artist": "Queen",
+"year": 1980
+},
+{
+"id": "2tUBqZG2AbRi7Q0BIrVrEj",
+"title": "I Wanna Dance with Somebody (Who Loves Me)",
+"artist": "Whitney Houston",
+"year": 1987
+},
+{
+"id": "1D9KEXIrlmPUkMTdYzqgX4",
+"title": "Thriller",
+"artist": "Michael Jackson",
+"year": 2009
+},
+{
+"id": "7AMnWNkwYPxaVDgkwmEEKj",
+"title": "Super Trouper",
+"artist": "ABBA",
+"year": 1980
+},
+{
+"id": "2gocMpiwnMRLDejlcSJt7J",
+"title": "Lady Marmalade",
+"artist": "Christina Aguilera, Lil' Kim, Mýa, P!nk",
+"year": 2008
+},
+{
+"id": "2nGFzvICaeEWjIrBrL2RAx",
+"title": "Put Your Records On",
+"artist": "Corinne Bailey Rae",
+"year": 2006
+},
+{
+"id": "2RdEC8Ff83WkX7kDVCHseE",
+"title": "party 4 u",
+"artist": "Charli xcx",
+"year": 2020
+},
+{
+"id": "6nRvgo4ySezQKD1D7NIqAu",
+"title": "I Will Always Love You",
+"artist": "Dolly Parton",
+"year": 1974
+},
+{
+"id": "2SpEHTbUuebeLkgs9QB7Ue",
+"title": "Jolene",
+"artist": "Dolly Parton",
+"year": 1974
+},
+{
+"id": "384JA8UkGvHNlbzR4gyxEq",
+"title": "So Incredible",
+"artist": "Ilse DeLange",
+"year": 2008
+},
+{
+"id": "3U5JVgI2x4rDyHGObzJfNf",
+"title": "Unwritten",
+"artist": "Natasha Bedingfield",
+"year": 2004
+},
+{
+"id": "1KGi9sZVMeszgZOWivFpxs",
+"title": "No Scrubs",
+"artist": "TLC",
+"year": 1999
+},
+{
+"id": "3yDhZq8f17SmumVmEyCaRN",
+"title": "Give It Up",
+"artist": "KC & The Sunshine Band",
+"year": 2016
+},
+{
+"id": "55pBIZO1cqoldeqpp5WR7H",
+"title": "the cure",
+"artist": "Olivia Rodrigo",
+"year": 2026
+},
+{
+"id": "4ZtFanR9U6ndgddUvNcjcG",
+"title": "good 4 u",
+"artist": "Olivia Rodrigo",
+"year": 2021
+},
+{
+"id": "6SRsiMl7w1USE4mFqrOhHC",
+"title": "brutal",
+"artist": "Olivia Rodrigo",
+"year": 2021
+},
+{
+"id": "5lF0pHbsJ0QqyIrLweHJPW",
+"title": "Burn",
+"artist": "Ellie Goulding",
+"year": 2012
+},
+{
+"id": "15og0pCEcTFWEXOFKdcJlU",
+"title": "Hate Me",
+"artist": "Ellie Goulding, Juice WRLD",
+"year": 2020
+},
+{
+"id": "5v98VA4TXznJNrw0XRphIb",
+"title": "I'm Not Alone - 2019 Edit",
+"artist": "Calvin Harris",
+"year": 2019
+},
+{
+"id": "2G2YzndIA6jeWFPBXhUjh5",
+"title": "Be My Baby",
+"artist": "The Ronettes",
+"year": 2011
+},
+{
+"id": "0EP5Y1b3WjN5oDZ04Rv2Zs",
+"title": "Stupid Cupid - Remastered",
+"artist": "Connie Francis",
+"year": 2023
+},
+{
+"id": "63Avy2p9U71fVF4adP7Tcq",
+"title": "I Will Follow Him",
+"artist": "Little Peggy March",
+"year": 2014
+},
+{
+"id": "5aumFAJ6QzEy8Sm9fluanc",
+"title": "Tammy",
+"artist": "Debbie Reynolds",
+"year": 2010
+},
+{
+"id": "4ZiDhG5Ift5I6reAEOBBec",
+"title": "Sweet Nothin's",
+"artist": "Brenda Lee",
+"year": 1960
+},
+{
+"id": "4GAI8BxeMgrvhZNEU59UfR",
+"title": "Sugar, Sugar",
+"artist": "The Archies",
+"year": 2007
+},
+{
+"id": "37pKTyMwalomKCZjxTc2QZ",
+"title": "Cherry-coloured Funk",
+"artist": "Cocteau Twins",
+"year": 1990
+},
+{
+"id": "4csSjpkgRI06CpVeYfIjwM",
+"title": "Cico Buff",
+"artist": "Cocteau Twins",
+"year": 1988
+},
+{
+"id": "2stxwFkmW2kZ6SuyJGO5q8",
+"title": "No Me Queda Más",
+"artist": "Selena",
+"year": 1994
+},
+{
+"id": "53tfEupEzQRtVFOeZvk7xq",
+"title": "DESPECHÁ",
+"artist": "ROSALÍA",
+"year": 2022
+},
+{
+"id": "5TFD2bmFKGhoCRbX61nXY5",
+"title": "NUEVAYoL",
+"artist": "Bad Bunny",
+"year": 2025
+},
+{
+"id": "3R3LOgQtk0eLes1X6lh7oJ",
+"title": "Mine Again",
+"artist": "Mariah Carey",
+"year": 2005
+},
+{
+"id": "6M1M6cRtVkm5d0qTzkSEuK",
+"title": "Run to You",
+"artist": "Whitney Houston",
+"year": 1992
+},
+{
+"id": "7M86J87FgQSyrmLov782gx",
+"title": "Reflection",
+"artist": "Christina Aguilera",
+"year": 1999
+},
+{
+"id": "6sHsXIJoEN5JpdkGMQDJxt",
+"title": "The Boy Is Mine",
+"artist": "Brandy, Monica",
+"year": 1998
+},
+{
+"id": "70pVCVMGjmIWPbWXDwf11e",
+"title": "petal",
+"artist": "Ariana Grande",
+"year": 2026
+},
+{
+"id": "53Za5vyGc1x7GxgJVRjRKc",
+"title": "Ain't Nobody",
+"artist": "Rufus, Chaka Khan",
+"year": 1983
+},
+{
+"id": "14fKRBntkqO69fCpbhvtAr",
+"title": "I'm Every Woman - 2024 Remaster",
+"artist": "Chaka Khan",
+"year": 1978
+},
+{
+"id": "43zr9kKkeiQrshvYuvNtfM",
+"title": "Someone To Call My Lover",
+"artist": "Janet Jackson",
+"year": 2001
+},
+{
+"id": "5b7OgznPJJr1vHNYGyvxau",
+"title": "Fly Me To The Moon (In Other Words)",
+"artist": "Frank Sinatra, Count Basie",
+"year": 1962
+},
+{
+"id": "4FmCUATNIarCQh72JYdvnm",
+"title": "That's Life",
+"artist": "Frank Sinatra",
+"year": 1966
+},
+{
+"id": "5MVJfY1JctagK7EzeQMYUw",
+"title": "Kijk Eens In De Poppetjes Van Mijn Ogen",
+"artist": "Annie De Reuver",
+"year": 2007
+},
+{
+"id": "3z8h0TU7ReDPLIbEnYhWZb",
+"title": "Bohemian Rhapsody",
+"artist": "Queen",
+"year": 2018
+},
+{
+"id": "7LVHVU3tWfcxj5aiPFEW4Q",
+"title": "Fix You",
+"artist": "Coldplay",
+"year": 2005
+},
+{
+"id": "1M2nd8jNUkkwrc1dgBPTJz",
+"title": "Angels",
+"artist": "Robbie Williams",
+"year": 1997
+},
+{
+"id": "7EZC6E7UjZe63f1jRmkWxt",
+"title": "Zombie",
+"artist": "The Cranberries",
+"year": 1994
+},
+{
+"id": "2zYzyRzz6pRmhPzyfMEC8s",
+"title": "Highway to Hell",
+"artist": "AC/DC",
+"year": 1979
+},
+{
+"id": "1PtQJZVZIdWIYdARpZRDFO",
+"title": "Running Up That Hill (A Deal With God)",
+"artist": "Kate Bush",
+"year": 1985
+},
+{
+"id": "1uAOCTevGnyKIDbgZdOCnE",
+"title": "Voilà",
+"artist": "Barbara Pravi",
+"year": 2020
+},
+{
+"id": "2grjqo0Frpf2okIBiifQKs",
+"title": "September",
+"artist": "Earth, Wind & Fire",
+"year": 1978
+},
+{
+"id": "5ihS6UUlyQAfmp48eSkxuQ",
+"title": "Landslide",
+"artist": "Fleetwood Mac",
+"year": 1975
+},
+{
+"id": "7Jh1bpe76CNTCgdgAdBw4Z",
+"title": "\"Heroes\" - 2017 Remaster",
+"artist": "David Bowie",
+"year": 1977
+},
+{
+"id": "3pbtBomO4Zt5gGiqsYeiBH",
+"title": "Upside Down",
+"artist": "Diana Ross",
+"year": 1980
+},
+{
+"id": "1F43XlPBiwAUUIhrUGzylO",
+"title": "Never Ending Story",
+"artist": "Limahl",
+"year": 2009
+},
+{
+"id": "39lSeqnyjZJejRuaREfyLL",
+"title": "Hungry Like the Wolf - 2009 Remaster",
+"artist": "Duran Duran",
+"year": 1982
+},
+{
+"id": "7Ewz6bJ97vUqk5HdkvguFQ",
+"title": "Heaven",
+"artist": "Bryan Adams",
+"year": 1984
+},
+{
+"id": "05yiiw2F3XXoighyveZTDs",
+"title": "Heaven Is a Place on Earth - Promo 7\" Edit",
+"artist": "Belinda Carlisle",
+"year": 1987
+},
+{
+"id": "4NnWuGQujzWUEg0uZokO5M",
+"title": "Just Like Heaven - Remastered 2006",
+"artist": "The Cure",
+"year": 1987
+},
+{
+"id": "43eBgYRTmu5BJnCJDBU5Hb",
+"title": "Rio - 2009 Remaster",
+"artist": "Duran Duran",
+"year": 1982
+},
+{
+"id": "1OOtq8tRnDM8kG2gqUPjAj",
+"title": "Beat It",
+"artist": "Michael Jackson",
+"year": 2008
+},
+{
+"id": "3HCah9Waf9Jby9gLIWN4MI",
+"title": "Eyes Without A Face - Remastered 1999",
+"artist": "Billy Idol",
+"year": 2001
+},
+{
+"id": "1YrnDTqvcnUKxAIeXyaEmU",
+"title": "How Soon Is Now? - 2011 Remaster",
+"artist": "The Smiths",
+"year": 1984
+},
+{
+"id": "3oEkrIfXfSh9zGnE7eBzSV",
+"title": "The Winner Takes It All",
+"artist": "ABBA",
+"year": 1980
+},
+{
+"id": "0L0T4tMAaGqLgIVj1MOj9t",
+"title": "Father Figure - Remastered",
+"artist": "George Michael",
+"year": 1987
+},
+{
+"id": "4cgjA7B4fJBHyB9Ya2bu0t",
+"title": "Human Nature",
+"artist": "Michael Jackson",
+"year": 1982
+},
+{
+"id": "254bXAqt3zP6P50BdQvEsq",
+"title": "Everywhere - 2017 Remaster",
+"artist": "Fleetwood Mac",
+"year": 1987
+},
+{
+"id": "2Di0qFNb7ATroCGB3q0Ka7",
+"title": "West End Girls - 2018 Remaster",
+"artist": "Pet Shop Boys",
+"year": 1986
+},
+{
+"id": "1ff8lsrJ2kuZuofMw81EQo",
+"title": "Save a Prayer - 2009 Remaster",
+"artist": "Duran Duran",
+"year": 1982
+},
+{
+"id": "56GbZVwxMdf1DENCluYS8A",
+"title": "Don't Dream It's Over",
+"artist": "Crowded House",
+"year": 1986
+},
+{
+"id": "2mIrfke7vosXAEWfz6ucyo",
+"title": "Lovesong - Remastered",
+"artist": "The Cure",
+"year": 1989
+},
+{
+"id": "1CgmY8fVN7kstVDZmsdM5k",
+"title": "P.Y.T. (Pretty Young Thing)",
+"artist": "Michael Jackson",
+"year": 1982
+},
+{
+"id": "7L3b6iaVhDVjfo52Hbvh9Z",
+"title": "Edge of Seventeen - 2016 Remaster",
+"artist": "Stevie Nicks",
+"year": 1981
+},
+{
+"id": "6WK9dVrRABMkUXFLNlgWFh",
+"title": "Enjoy the Silence",
+"artist": "Depeche Mode",
+"year": 1998
+},
+{
+"id": "0WQiDwKJclirSYG9v5tayI",
+"title": "There Is a Light That Never Goes Out - 2011 Remaster",
+"artist": "The Smiths",
+"year": 1986
+},
+{
+"id": "4CoSCPlKNrWli7E5kFtbcl",
+"title": "Little Lies - 2017 Remaster",
+"artist": "Fleetwood Mac",
+"year": 1987
+},
+{
+"id": "4uvjOKsp7mSjrDhWdkLPBY",
+"title": "I Think We're Alone Now",
+"artist": "Tiffany",
+"year": 1987
+},
+{
+"id": "0CsM8VGDi38kusMv3pxyj1",
+"title": "True - Single Edit",
+"artist": "Spandau Ballet",
+"year": 2008
+},
+{
+"id": "5vmRQ3zELMLUQPo2FLQ76x",
+"title": "Smalltown Boy",
+"artist": "Bronski Beat",
+"year": 1984
+},
+{
+"id": "7ijKen7rccf56qOMGkS22e",
+"title": "This Woman's Work - 2018 Remaster",
+"artist": "Kate Bush",
+"year": 1989
+},
+{
+"id": "1ZPlNanZsJSPK5h9YZZFbZ",
+"title": "Like a Virgin",
+"artist": "Madonna",
+"year": 1984
+},
+{
+"id": "7INi4pMPG4IE0Smx5y4KVf",
+"title": "Easy Lover",
+"artist": "Philip Bailey, Phil Collins",
+"year": 1985
+},
+{
+"id": "1Hv1VTm8zeOeybub15mA2R",
+"title": "Smooth Operator - Single Version",
+"artist": "Sade",
+"year": 1994
+},
+{
+"id": "3PzsbWSQdLCKDLxn7YZfkM",
+"title": "I'm On Fire",
+"artist": "Bruce Springsteen",
+"year": 1984
+},
+{
+"id": "62LJFaYihsdVrrkgUOJC05",
+"title": "Kiss",
+"artist": "Prince",
+"year": 1986
+},
+{
+"id": "7HKxTNVlkHsfMLhigmhC0I",
+"title": "Call Me",
+"artist": "Blondie",
+"year": 2004
+},
+{
+"id": "1kiNatIrwDusOZfR29W0LJ",
+"title": "Man in the Mirror - 2012 Remaster",
+"artist": "Michael Jackson",
+"year": 2012
+},
+{
+"id": "1Jj6MF0xDOMA3Ut2Z368Bx",
+"title": "Time After Time",
+"artist": "Cyndi Lauper",
+"year": 2014
+},
+{
+"id": "6sby78fghipoXHQLeeZFFH",
+"title": "When Doves Cry",
+"artist": "Prince",
+"year": 1984
+},
+{
+"id": "7j74lucZ59vqN67Ipe2ZcY",
+"title": "Maneater",
+"artist": "Daryl Hall & John Oates",
+"year": 1982
+},
+{
+"id": "3wfujdbamR3Z46F4xav7LM",
+"title": "Drive",
+"artist": "The Cars",
+"year": 1984
+},
+{
+"id": "0sKlV58cODrjxGFOyf9IXY",
+"title": "The Way You Make Me Feel - 2012 Remaster",
+"artist": "Michael Jackson",
+"year": 2012
+},
+{
+"id": "1QFh8OH1e78dGd3VyJZCAC",
+"title": "Boys Don't Cry",
+"artist": "The Cure",
+"year": 1979
+},
+{
+"id": "4euAGZTszWPrriggYK0HG9",
+"title": "Lay All Your Love On Me",
+"artist": "ABBA",
+"year": 1980
+},
+{
+"id": "4RvWPyQ5RL0ao9LPZeSouE",
+"title": "Everybody Wants To Rule The World",
+"artist": "Tears For Fears",
+"year": 1985
+},
+{
+"id": "3nFJbZCHP4d9vduKjJLdBL",
+"title": "Never Too Much",
+"artist": "Luther Vandross",
+"year": 1981
+},
+{
+"id": "1db0gbTSKdRQum8VlbNkiO",
+"title": "Say Say Say - Remastered 2015",
+"artist": "Paul McCartney, Michael Jackson",
+"year": 1983
+},
+{
+"id": "6A8OnjnpShshNpcqWtZRjr",
+"title": "Papa Don't Preach",
+"artist": "Madonna",
+"year": 1986
+},
+{
+"id": "5tdKaKLnC4SgtDZ6RlWeal",
+"title": "How Will I Know",
+"artist": "Whitney Houston",
+"year": 1985
+},
+{
+"id": "34iOH7LY3vme5rQxsVILZ4",
+"title": "Love Will Tear Us Apart - 2020 Remaster",
+"artist": "Joy Division",
+"year": 1980
+},
+{
+"id": "7wuJGgpTNzbUyn26IOY6rj",
+"title": "Total Eclipse of the Heart",
+"artist": "Bonnie Tyler",
+"year": 2009
+},
+{
+"id": "1GjbTNFImFrjFsNdleDe78",
+"title": "Never Tear Us Apart",
+"artist": "INXS",
+"year": 1987
+},
+{
+"id": "4xiyq1iRdsxuU1BPUJ490Z",
+"title": "Close To Me",
+"artist": "The Cure",
+"year": 1985
+},
+{
+"id": "2nrG5UtAcqXbYttu7MXP1p",
+"title": "Under Pressure (feat. David Bowie)",
+"artist": "Queen, David Bowie",
+"year": 1982
+},
+{
+"id": "4ByEFOBuLXpCqvO1kw8Wdm",
+"title": "(I Just) Died In Your Arms",
+"artist": "Cutting Crew",
+"year": 1986
+},
+{
+"id": "21qnJAMtzC6S5SESuqQLEK",
+"title": "Pump Up The Jam",
+"artist": "Technotronic",
+"year": 1989
+},
+{
+"id": "2AX5E86cn9n2dgioZEjirI",
+"title": "Golden Brown",
+"artist": "The Stranglers",
+"year": 1981
+},
+{
+"id": "0LpF3BJplNYWei6BmgZJwq",
+"title": "Tom's Diner",
+"artist": "Suzanne Vega",
+"year": 1987
+},
+{
+"id": "6ADSaE87h8Y3lccZlBJdXH",
+"title": "With Or Without You",
+"artist": "U2",
+"year": 1987
+},
+{
+"id": "5zA8vzDGqPl2AzZkEYQGKh",
+"title": "Uptown Girl",
+"artist": "Billy Joel",
+"year": 1983
+},
+{
+"id": "2M9ro2krNb7nr7HSprkEgo",
+"title": "Fast Car",
+"artist": "Tracy Chapman",
+"year": 1988
+},
+{
+"id": "4fpxnJGDWFxjGvLJOqPPt8",
+"title": "True Faith",
+"artist": "New Order",
+"year": 1987
+},
+{
+"id": "56KqaFSGTb7ifpt16t5Y1N",
+"title": "Rock the Casbah - Remastered",
+"artist": "The Clash",
+"year": 1982
+},
+{
+"id": "3AIEEEIDJFnqv8rozNVCRZ",
+"title": "Don't You Want Me",
+"artist": "The Human League",
+"year": 2009
+},
+{
+"id": "4GNilkZKILsug3l5pdLoxo",
+"title": "Only You",
+"artist": "Yazoo",
+"year": 1982
+},
+{
+"id": "6QyWVCLASvvtpKD0KJZs5e",
+"title": "Is This Love - 2018 Remaster",
+"artist": "Whitesnake",
+"year": 1987
+},
+{
+"id": "5jSz894ljfWE0IcHBSM39i",
+"title": "Raspberry Beret",
+"artist": "Prince",
+"year": 1985
+},
+{
+"id": "3BGbqEDio3ocx1v4egIYr6",
+"title": "Walk Like an Egyptian",
+"artist": "The Bangles",
+"year": 1985
+},
+{
+"id": "0Z9UkcT1pnrmLciUJPcMMS",
+"title": "Gold - 2003 Remaster",
+"artist": "Spandau Ballet",
+"year": 1983
+},
+{
+"id": "5xl5582IihbEZAnfj0xyso",
+"title": "Straight Up",
+"artist": "Paula Abdul",
+"year": 1988
+},
+{
+"id": "15MJ5NThPjj6xhPcts8MiY",
+"title": "Take My Breath Away - Love Theme from \"Top Gun\"",
+"artist": "Berlin",
+"year": 1999
+},
+{
+"id": "1NCuYqMc8hKMb4cpNTcJbD",
+"title": "Another Day in Paradise - 2016 Remaster",
+"artist": "Phil Collins",
+"year": 1989
+},
+{
+"id": "3koCCeSaVUyrRo3N2gHrd8",
+"title": "Let's Groove",
+"artist": "Earth, Wind & Fire",
+"year": 1981
+},
+{
+"id": "7o7E1nrHWncYY7PY94gCiX",
+"title": "Video Killed The Radio Star",
+"artist": "The Buggles",
+"year": 1980
+},
+{
+"id": "11leihwcsTVOTo1gxpgYNG",
+"title": "Shout",
+"artist": "Tears For Fears",
+"year": 1985
+},
+{
+"id": "2NVpYQqdraEcQwqT7GhUkh",
+"title": "Ain't Nobody",
+"artist": "Chaka Khan",
+"year": 1996
+},
+{
+"id": "0cGG2EouYCEEC3xfa0tDFV",
+"title": "Tainted Love",
+"artist": "Soft Cell",
+"year": 1981
+},
+{
+"id": "1JSTJqkT5qHq8MDJnJbRE1",
+"title": "Every Breath You Take",
+"artist": "The Police",
+"year": 1983
+},
+{
+"id": "3YVPpVJvJG2EauXurPA90F",
+"title": "Tell It to My Heart",
+"artist": "Taylor Dayne",
+"year": 1988
+},
+{
+"id": "5Y8Rj0s6wuM5DlQdllYiWl",
+"title": "Don't You (Forget About Me)",
+"artist": "Simple Minds",
+"year": 2025
+},
+{
+"id": "5ac3D4hNLW7NFhYFCThXgh",
+"title": "Careless Whisper - Remastered",
+"artist": "George Michael",
+"year": 2024
+},
+{
+"id": "3SnGymj6ijE2iuUfWxLo1q",
+"title": "I'm Coming Out",
+"artist": "Diana Ross",
+"year": 1980
+},
+{
+"id": "2RWFncSWZEhSRRifqiDNVV",
+"title": "Run To You",
+"artist": "Bryan Adams",
+"year": 1984
+},
+{
+"id": "1ChulFMnwxoD74Me8eX2TU",
+"title": "You Spin Me Round (Like a Record)",
+"artist": "Dead Or Alive",
+"year": 2003
+},
+{
+"id": "41dDygR3r7e926oGUXfrLt",
+"title": "I Can't Go for That (No Can Do)",
+"artist": "Daryl Hall & John Oates",
+"year": 1981
+},
+{
+"id": "0odIT9B9BvOCnXfS0e4lB5",
+"title": "Bette Davis Eyes",
+"artist": "Kim Carnes",
+"year": 1981
+},
+{
+"id": "1KU5EHSz04JhGg3rReGJ0N",
+"title": "Black Velvet",
+"artist": "Alannah Myles",
+"year": 1989
+},
+{
+"id": "41CoPVBGQyaO9edYV2BKnp",
+"title": "Love Is A Battlefield",
+"artist": "Pat Benatar",
+"year": 1994
+},
+{
+"id": "7fRvtXvJMpGfTLdF0M09a1",
+"title": "Talking In Your Sleep (2023 Remaster)",
+"artist": "The Romantics",
+"year": 1983
+},
+{
+"id": "0Dm43YLUlGdePpSbI1ct8h",
+"title": "Part-Time Lover",
+"artist": "Stevie Wonder",
+"year": 1985
+},
+{
+"id": "1lx8ddGT5wCD6W2xmLeRKG",
+"title": "Saving All My Love for You",
+"artist": "Whitney Houston",
+"year": 1985
+},
+{
+"id": "3NM2GsEUdDq2QYqXOMXZZW",
+"title": "99 Luftballons - Remastered 2024",
+"artist": "Nena",
+"year": 2024
+},
+{
+"id": "18AXbzPzBS8Y3AkgSxzJPb",
+"title": "In the Air Tonight - 2015 Remaster",
+"artist": "Phil Collins",
+"year": 1981
+},
+{
+"id": "4KFM3A5QF2IMcc6nHsu3Wp",
+"title": "Englishman In New York",
+"artist": "Sting",
+"year": 1987
+},
+{
+"id": "2WfaOiMkCvy7F5fcp2zZ8L",
+"title": "Take on Me",
+"artist": "a-ha",
+"year": 1985
+},
+{
+"id": "7vvRkLPIvfjjmCIqNxBuEZ",
+"title": "Back To Life",
+"artist": "Soul II Soul, Caron Wheeler",
+"year": 1989
+},
+{
+"id": "0nd1Vs5BIoIU4TJlzR8KVB",
+"title": "Faith - Remastered",
+"artist": "George Michael",
+"year": 1987
+},
+{
+"id": "0bB0aRsAB2CTYRCeoMOFHU",
+"title": "Physical - Remastered 2021",
+"artist": "Olivia Newton-John",
+"year": 1981
+},
+{
+"id": "4W4wYHtsrgDiivRASVOINL",
+"title": "Love Shack",
+"artist": "The B-52's",
+"year": 1989
+},
+{
+"id": "7FwBtcecmlpc1sLySPXeGE",
+"title": "Dancing In the Dark",
+"artist": "Bruce Springsteen",
+"year": 1984
+},
+{
+"id": "1mCsF9Tw4AkIZOjvZbZZdT",
+"title": "Break My Stride",
+"artist": "Matthew Wilder",
+"year": 1983
+},
+{
+"id": "4JEylZNW8SbO4zUyfVrpb7",
+"title": "Caribbean Queen (No More Love On the Run)",
+"artist": "Billy Ocean",
+"year": 2010
+},
+{
+"id": "5O4erNlJ74PIF6kGol1ZrC",
+"title": "Could You Be Loved",
+"artist": "Bob Marley & The Wailers",
+"year": 1980
+},
+{
+"id": "5dRQUolXAVX3BbCiIxmSsf",
+"title": "Your Love",
+"artist": "The Outfield",
+"year": 1998
+},
+{
+"id": "2EGaDf0cPX789H3LNeB03D",
+"title": "Cruel Summer",
+"artist": "Bananarama",
+"year": 1984
+},
+{
+"id": "6kk07URPWTiRzULynSOVrs",
+"title": "Maniac - From \"Flashdance\"",
+"artist": "Michael Sembello",
+"year": 2025
+},
+{
+"id": "3MRQ3CSjoiV1HFil8ykM9M",
+"title": "I Still Haven't Found What I'm Looking For - Remastered 2007",
+"artist": "U2",
+"year": 1987
+},
+{
+"id": "2H7PHVdQ3mXqEHXcvclTB0",
+"title": "1999",
+"artist": "Prince",
+"year": 1982
+},
+{
+"id": "44aTAUBF0g6sMkMNE8I5kd",
+"title": "Every Little Thing She Does Is Magic",
+"artist": "The Police",
+"year": 1981
+},
+{
+"id": "1DapqOfkDAQCiKnvfwKo0g",
+"title": "All Around the World - Remastered",
+"artist": "Lisa Stansfield, Ian Devaney, Andy Morris",
+"year": 1989
+},
+{
+"id": "5sJiLlgQKBL81QCTOkoLB5",
+"title": "Good Life",
+"artist": "Inner City",
+"year": 1989
+},
+{
+"id": "5fy4vfEtv6lzqLx2Mt7stF",
+"title": "It's a Sin - 2018 Remaster",
+"artist": "Pet Shop Boys",
+"year": 1987
+},
+{
+"id": "5qHYXcVvc9xsFB2uH7GpMN",
+"title": "Kokomo",
+"artist": "The Beach Boys",
+"year": 2003
+},
+{
+"id": "39shmbIHICJ2Wxnk1fPSdz",
+"title": "Should I Stay or Should I Go - Remastered",
+"artist": "The Clash",
+"year": 1982
+},
+{
+"id": "7BdXRaSlGAzhySfuW3y8h5",
+"title": "She's Like the Wind (feat. Wendy Fraser) - From \"Dirty Dancing\" Soundtrack",
+"artist": "Patrick Swayze, Wendy Fraser",
+"year": 1987
+},
+{
+"id": "4jhsuQCUCJKA5f0bXb6XdJ",
+"title": "It's My Life - 1997 Remaster",
+"artist": "Talk Talk",
+"year": 1984
+},
+{
+"id": "2ZTIw0fZhFp3nnvF41nvVc",
+"title": "Rebel Yell - Remastered 1999",
+"artist": "Billy Idol",
+"year": 2001
+},
+{
+"id": "1jDJFeK9x3OZboIAHsY9k2",
+"title": "I'm Still Standing",
+"artist": "Elton John",
+"year": 1983
+},
+{
+"id": "6tASfEUyB7lE2r6DLzURji",
+"title": "Club Tropicana",
+"artist": "Wham!",
+"year": 1983
+},
+{
+"id": "0qi4b1l0eT3jpzeNHeFXDT",
+"title": "Just Can't Get Enough",
+"artist": "Depeche Mode",
+"year": 1981
+},
+{
+"id": "31MOjWj3CT3dCQsMV2b8Wu",
+"title": "Blue Monday '88",
+"artist": "New Order",
+"year": 1994
+},
+{
+"id": "4XX1pFUkQOZTYp6Hb6a6Ae",
+"title": "Venus",
+"artist": "Bananarama",
+"year": 1986
+},
+{
+"id": "6dnco8haegnJYtylV26cBq",
+"title": "Islands In the Stream",
+"artist": "Dolly Parton, Kenny Rogers",
+"year": 1982
+},
+{
+"id": "0GTK6TesV108Jj5D3MHsYb",
+"title": "Owner of a Lonely Heart",
+"artist": "Yes",
+"year": 1983
+},
+{
+"id": "7ohR0qPH6f2Vuj2pUNanJG",
+"title": "Got To Give It Up - Pt. 1",
+"artist": "Marvin Gaye",
+"year": 1983
+},
+{
+"id": "1LzFh1VZ0FLeUesOFEuhyl",
+"title": "The Whole of the Moon - 2004 Remaster",
+"artist": "The Waterboys",
+"year": 1985
+},
+{
+"id": "4nFNJmjfgBF7jwv2oBC45b",
+"title": "Money For Nothing - Remastered 1996",
+"artist": "Dire Straits",
+"year": 1985
+},
+{
+"id": "1JLn8RhQzHz3qDqsChcmBl",
+"title": "I Want to Know What Love Is - 1999 Remaster",
+"artist": "Foreigner",
+"year": 1984
+},
+{
+"id": "6N717o83wbmahFGUqkjQj7",
+"title": "Radio Ga Ga",
+"artist": "Queen",
+"year": 1984
+},
+{
+"id": "798fUF6UnRn27xiVuKyJCi",
+"title": "Manic Monday",
+"artist": "The Bangles",
+"year": 1985
+},
+{
+"id": "31H6au3jhblhr6MMJiXnCq",
+"title": "Hungry Eyes - From \"Dirty Dancing\" Soundtrack",
+"artist": "Eric Carmen",
+"year": 1997
+},
+{
+"id": "6yJxCltgtmGxIgKOS6ndnu",
+"title": "Greatest Love of All",
+"artist": "Whitney Houston",
+"year": 1985
+},
+{
+"id": "2QN9zL3SzXdGqqmXO68gFp",
+"title": "Somebody's Watching Me - Single Version",
+"artist": "Rockwell",
+"year": 2023
+},
+{
+"id": "60nAGisfgCfnggF6PxKMej",
+"title": "Me Myself and I",
+"artist": "De La Soul",
+"year": 1989
+},
+{
+"id": "1TfqLAPs4K3s2rJMoCokcS",
+"title": "Sweet Dreams (Are Made of This) - 2005 Remaster",
+"artist": "Eurythmics, Annie Lennox, Dave Stewart",
+"year": 1983
+},
+{
+"id": "5MoDQWMDMaAGDEiWsJfeCi",
+"title": "Eternal Flame",
+"artist": "The Bangles, Susanna Hoffs",
+"year": 2004
+},
+{
+"id": "5jzma6gCzYtKB1DbEwFZKH",
+"title": "London Calling - Remastered",
+"artist": "The Clash",
+"year": 1979
+},
+{
+"id": "1yg7fwwYmx9DQ2TdXUmfpJ",
+"title": "Holding Back the Years - 2008 Remaster",
+"artist": "Simply Red",
+"year": 1985
+},
+{
+"id": "4o6BgsqLIBViaGVbx5rbRk",
+"title": "You Make My Dreams (Come True)",
+"artist": "Daryl Hall & John Oates",
+"year": 1980
+},
+{
+"id": "3h04eZTnmFLRMjZajbrp2R",
+"title": "Need You Tonight",
+"artist": "INXS",
+"year": 1987
+},
+{
+"id": "3Cx4yrFaX8CeHwBMReOWXI",
+"title": "We Didn't Start the Fire",
+"artist": "Billy Joel",
+"year": 1989
+},
+{
+"id": "5YSI1311X8t31PBjkBG4CZ",
+"title": "Wuthering Heights",
+"artist": "Kate Bush",
+"year": 1978
+},
+{
+"id": "2DnJjbjNTV9Nd5NOa1KGba",
+"title": "You're So Vain",
+"artist": "Carly Simon",
+"year": 1972
+},
+{
+"id": "49OMJ1prsRA7ZYgrAjz70c",
+"title": "More Than A Woman - From \"Saturday Night Fever\" Soundtrack",
+"artist": "Bee Gees",
+"year": 1979
+},
+{
+"id": "3qI94hINNNeb4S7xQi18lS",
+"title": "Blame It on the Boogie",
+"artist": "The Jacksons",
+"year": 1978
+},
+{
+"id": "54eZmuggBFJbV7k248bTTt",
+"title": "A Horse with No Name",
+"artist": "America, George Martin",
+"year": 1972
+},
+{
+"id": "0pQskrTITgmCMyr85tb9qq",
+"title": "Starman - 2012 Remaster",
+"artist": "David Bowie",
+"year": 1972
+},
+{
+"id": "1rxMiZcsSDnfUU1wDvAxcn",
+"title": "Isn't She Lovely",
+"artist": "Stevie Wonder",
+"year": 1976
+},
+{
+"id": "7HW5WIw7ZgZORCzUxv5gW5",
+"title": "Don't Go Breaking My Heart",
+"artist": "Elton John, Kiki Dee",
+"year": 1975
+},
+{
+"id": "07GvNcU1WdyZJq3XxP0kZa",
+"title": "Go Your Own Way - 2004 Remaster",
+"artist": "Fleetwood Mac",
+"year": 1977
+},
+{
+"id": "6GfodqAzjY9OKhJQCocm2d",
+"title": "I Wish",
+"artist": "Stevie Wonder",
+"year": 1976
+},
+{
+"id": "0bRXwKfigvpKZUurwqAlEh",
+"title": "Lovely Day",
+"artist": "Bill Withers",
+"year": 1977
+},
+{
+"id": "0MHXrqn909p0LRTPsNsGEi",
+"title": "Move on Up - Single Edit",
+"artist": "Curtis Mayfield",
+"year": 1970
+},
+{
+"id": "5jQcJ2st6yHWhUBjoDoZPH",
+"title": "Georgy Porgy",
+"artist": "TOTO",
+"year": 1978
+},
+{
+"id": "0qRR9d89hIS0MHRkQ0ejxX",
+"title": "Rich Girl",
+"artist": "Daryl Hall & John Oates",
+"year": 1976
+},
+{
+"id": "18OMrZoyyZuVy06FttIFhq",
+"title": "Somebody To Love",
+"artist": "Queen",
+"year": 1976
+},
+{
+"id": "3Um9toULmYFGCpvaIPFw7l",
+"title": "What's Going On",
+"artist": "Marvin Gaye",
+"year": 1971
+},
+{
+"id": "63xdwScd1Ai1GigAwQxE8y",
+"title": "Let's Stay Together",
+"artist": "Al Green",
+"year": 1972
+},
+{
+"id": "12q3V8ShACq2PSWINMc2rC",
+"title": "It's Too Late",
+"artist": "Carole King",
+"year": 1971
+},
+{
+"id": "2TxCwUlqaOH3TIyJqGgR91",
+"title": "Mamma Mia",
+"artist": "ABBA",
+"year": 1975
+},
+{
+"id": "2JoZzpdeP2G6Csfdq5aLXP",
+"title": "How Deep Is Your Love",
+"artist": "Bee Gees",
+"year": 1979
+},
+{
+"id": "2RlgNHKcydI9sayD2Df2xp",
+"title": "Mr. Blue Sky",
+"artist": "Electric Light Orchestra",
+"year": 1977
+},
+{
+"id": "4bEb3KE4mSKlTFjtWJQBqO",
+"title": "Don't Stop - 2004 Remaster",
+"artist": "Fleetwood Mac",
+"year": 1977
+},
+{
+"id": "1k1Bqnv2R0uJXQN4u6LKYt",
+"title": "Ain't No Sunshine",
+"artist": "Bill Withers",
+"year": 1971
+},
+{
+"id": "798cuJeotvXP8UVa8GJPnD",
+"title": "Knowing Me, Knowing You",
+"artist": "ABBA",
+"year": 1976
+},
+{
+"id": "2xiOdusRnZezQok1RgLNeS",
+"title": "You Should Be Dancing",
+"artist": "Bee Gees",
+"year": 1976
+},
+{
+"id": "2LXISHBkx8FyoxCBkckh19",
+"title": "Do It Again",
+"artist": "Steely Dan",
+"year": 1972
+},
+{
+"id": "40riOy7x9W7GXjyGp4pjAv",
+"title": "Hotel California - 2013 Remaster",
+"artist": "Eagles",
+"year": 1976
+},
+{
+"id": "1BWsOxeMx83OrKGCV4gxly",
+"title": "I Feel the Earth Move",
+"artist": "Carole King",
+"year": 1971
+},
+{
+"id": "1KbuhBnzMHp4eq1q6flhWd",
+"title": "Ain't No Mountain High Enough",
+"artist": "Diana Ross",
+"year": 2017
+},
+{
+"id": "6Qb7gtV6Q4MnUjSbkFcopl",
+"title": "50 Ways to Leave Your Lover",
+"artist": "Paul Simon",
+"year": 1975
+},
+{
+"id": "7pKfPomDEeI4TPT6EOYjn9",
+"title": "Imagine - Remastered 2010",
+"artist": "John Lennon",
+"year": 1971
+},
+{
+"id": "37Tmv4NnfQeb0ZgUC4fOJj",
+"title": "Sultans Of Swing",
+"artist": "Dire Straits",
+"year": 1978
+},
+{
+"id": "1NHWG8zxSEypSRF3UufrnO",
+"title": "Don't Stop Me Now",
+"artist": "Queen",
+"year": 1978
+},
+{
+"id": "1qjrYozGqc7upUgfN776lZ",
+"title": "Sara Smile",
+"artist": "Daryl Hall & John Oates",
+"year": 1975
+},
+{
+"id": "0ZFqB9g2FujbmMSrjqsL3j",
+"title": "Ben - Single Version",
+"artist": "Michael Jackson",
+"year": 1972
+},
+{
+"id": "6UkMcAA19lTdjs22jtB7o2",
+"title": "Big Yellow Taxi",
+"artist": "Joni Mitchell",
+"year": 1970
+},
+{
+"id": "3mRM4NM8iO7UBqrSigCQFH",
+"title": "Stayin' Alive - From \"Saturday Night Fever\" Soundtrack",
+"artist": "Bee Gees",
+"year": 1979
+},
+{
+"id": "1OBAPPxgujYUVYerorsg90",
+"title": "You're The One That I Want - Remastered 2022",
+"artist": "Olivia Newton-John, John Travolta",
+"year": 2023
+},
+{
+"id": "702Xo5V8OhlY2cQEczCT2j",
+"title": "Daddy Cool",
+"artist": "Boney M.",
+"year": 1994
+},
+{
+"id": "6Wgst4P9SOnc6WGLtfTb1z",
+"title": "How Long",
+"artist": "Ace",
+"year": 1974
+},
+{
+"id": "0RgcOUQg4qYAEt9RIdf3oB",
+"title": "Shining Star",
+"artist": "Earth, Wind & Fire",
+"year": 1975
+},
+{
+"id": "2EC9IJj7g0mN1Q5VrZkiYY",
+"title": "Rebel Rebel - 2016 Remaster",
+"artist": "David Bowie",
+"year": 1974
+},
+{
+"id": "7iN1s7xHE4ifF5povM6A48",
+"title": "Let It Be - Remastered 2009",
+"artist": "The Beatles",
+"year": 1970
+},
+{
+"id": "4yugZvBYaoREkJKtbG08Qr",
+"title": "Take It Easy - 2013 Remaster",
+"artist": "Eagles",
+"year": 1972
+},
+{
+"id": "5p3JunprHCxClJjOmcLV8G",
+"title": "Walk On the Wild Side",
+"artist": "Lou Reed",
+"year": 1972
+},
+{
+"id": "7cv28LXcjAC3GsXbUvXKbX",
+"title": "I Will Survive - Single Version",
+"artist": "Gloria Gaynor",
+"year": 2000
+},
+{
+"id": "714hERk9U1W8FMYkoC83CO",
+"title": "You Sexy Thing",
+"artist": "Hot Chocolate",
+"year": 1975
+},
+{
+"id": "1b7LMtXCXGc2EwOIplI35z",
+"title": "Stuck In The Middle With You",
+"artist": "Stealers Wheel",
+"year": 2009
+},
+{
+"id": "1Q1b8eVkUPGlpSArl8JAVw",
+"title": "Heart of Gold - 2009 Remaster",
+"artist": "Neil Young",
+"year": 1972
+},
+{
+"id": "0Z3xhSOhrawLV81YdiDiiJ",
+"title": "Venus",
+"artist": "Shocking Blue",
+"year": 1969
+},
+{
+"id": "4nmne9J3YCEdhvjTzwiAgu",
+"title": "Black Magic Woman",
+"artist": "Santana",
+"year": 2007
+},
+{
+"id": "6zC0mpGYwbNTpk9SKwh08f",
+"title": "Wonderful Tonight",
+"artist": "Eric Clapton",
+"year": 1977
+},
+{
+"id": "1hQFF33xi8ruavZNyovtUN",
+"title": "December, 1963 (Oh What a Night!)",
+"artist": "The Four Seasons",
+"year": 1975
+},
+{
+"id": "75pBjCi8cxfkp4xd68uo6O",
+"title": "Let The Music Play - Single Version",
+"artist": "Barry White",
+"year": 1976
+},
+{
+"id": "47eSFHsPDVJwssTTG62Af3",
+"title": "Lost in Music - 1995 Remaster",
+"artist": "Sister Sledge",
+"year": 1979
+},
+{
+"id": "65kKvpTuhJAVxyFPlKuOAd",
+"title": "You to Me Are Everything",
+"artist": "The Real Thing",
+"year": 1976
+},
+{
+"id": "0Eq4BMgsdV6DkLSJfX8eBt",
+"title": "Fantasy - Single Version",
+"artist": "Earth, Wind & Fire",
+"year": 1978
+},
+{
+"id": "3e0FzZjTXOUtiJGSClOBrI",
+"title": "Fly Like An Eagle",
+"artist": "Steve Miller Band",
+"year": 1976
+},
+{
+"id": "1YYhDizHx7PnDhAhko6cDS",
+"title": "Take Me Home, Country Roads - Original Version",
+"artist": "John Denver",
+"year": 1971
+},
+{
+"id": "5IKLwqBQG6KU6MP2zP80Nu",
+"title": "We Are Family - 1995 Remaster",
+"artist": "Sister Sledge",
+"year": 1979
+},
+{
+"id": "7Ar4G7Ci11gpt6sfH9Cgz5",
+"title": "Listen to the Music",
+"artist": "The Doobie Brothers",
+"year": 1972
+},
+{
+"id": "7oNgPClUYdscWWHa5PF1gT",
+"title": "One Love / People Get Ready",
+"artist": "Bob Marley & The Wailers",
+"year": 1977
+},
+{
+"id": "683b4ikwa62JevCjwrmfg6",
+"title": "Moondance - 2013 Remaster",
+"artist": "Van Morrison",
+"year": 1970
+},
+{
+"id": "6gXrEUzibufX9xYPk3HD5p",
+"title": "Life in the Fast Lane - 2013 Remaster",
+"artist": "Eagles",
+"year": 1976
+},
+{
+"id": "1LOZMYF5s8qhW7Rv4w2gun",
+"title": "Dreadlock Holiday",
+"artist": "10cc",
+"year": 1978
+},
+{
+"id": "4nXkbcTj3nyww1cHkw5RAP",
+"title": "Long Train Runnin'",
+"artist": "The Doobie Brothers",
+"year": 1973
+},
+{
+"id": "4J0DbyODwZJcmIAiTSJfMF",
+"title": "Annie's Song",
+"artist": "John Denver",
+"year": 1974
+},
+{
+"id": "7AsvaJI6zrNMt0V2lkWoxH",
+"title": "Love Is in the Air",
+"artist": "John Paul Young",
+"year": 1978
+},
+{
+"id": "3rqXP37YkEnizabzjM7uIu",
+"title": "You're The First, The Last, My Everything - Edit",
+"artist": "Barry White",
+"year": 1994
+},
+{
+"id": "3UAdO916wku6gCnTL8ObL8",
+"title": "YMCA - Original Version 1978",
+"artist": "Village People",
+"year": 1978
+},
+{
+"id": "7e89621JPkKaeDSTQ3avtg",
+"title": "Sweet Home Alabama",
+"artist": "Lynyrd Skynyrd",
+"year": 1974
+},
+{
+"id": "6BmzbaB08O0FjHXeS0cR5b",
+"title": "Dancing In The Moonlight (It's Caught Me In It's Spotlight)",
+"artist": "Thin Lizzy",
+"year": 1977
+},
+{
+"id": "4uCbetXW9LStYPUjCpBVp9",
+"title": "Son of a Preacher Man",
+"artist": "Aretha Franklin",
+"year": 1970
+},
+{
+"id": "6VnpKLtfNH4Dk09YSGPSyR",
+"title": "It Ain't Over 'Til It's Over",
+"artist": "Lenny Kravitz",
+"year": 1991
+},
+{
+"id": "6urCAbunOQI4bLhmGpX7iS",
+"title": "Don't Speak",
+"artist": "No Doubt",
+"year": 1995
+},
+{
+"id": "6qspW4YKycviDFjHBOaqUY",
+"title": "Waterfalls",
+"artist": "TLC",
+"year": 1994
+},
+{
+"id": "1Cwsd5xI8CajJz795oy4XF",
+"title": "You Get What You Give",
+"artist": "New Radicals",
+"year": 1998
+},
+{
+"id": "0MGMHRiLmoAurQLfKRKpcG",
+"title": "The Road Ahead (Miles Of The Unknown)",
+"artist": "City To City",
+"year": 1999
+},
+{
+"id": "4GCGH6TJ69neckwITeBFXK",
+"title": "Earth Song",
+"artist": "Michael Jackson",
+"year": 1995
+},
+{
+"id": "29YBihzQOmat0U74k4ukdx",
+"title": "Ironic",
+"artist": "Alanis Morissette",
+"year": 2005
+},
+{
+"id": "3APayTEWiUl9Ssep4BOXR2",
+"title": "Torn",
+"artist": "Natalie Imbruglia",
+"year": 2007
+},
+{
+"id": "1aJnGme5ZRltYTp8FJ52eZ",
+"title": "Together Again",
+"artist": "Janet Jackson",
+"year": 1997
+},
+{
+"id": "5EQzuYfTZt7B2LqlvTF49l",
+"title": "It's All Coming Back to Me Now",
+"artist": "Céline Dion",
+"year": 1996
+},
+{
+"id": "12dU3vAh6AFoJkisorfoUl",
+"title": "Don't Look Back In Anger - Remastered",
+"artist": "Oasis",
+"year": 1995
+},
+{
+"id": "6vrUTGn5p8IrfTZ0J6sIVM",
+"title": "Iris",
+"artist": "The Goo Goo Dolls",
+"year": 2007
+},
+{
+"id": "2CaseM6BKvQpi6blK8nbxC",
+"title": "I'm Outta Love - Radio Edit",
+"artist": "Anastacia",
+"year": 1999
+},
+{
+"id": "0j5FJJOmmnXPd0XajFWkMF",
+"title": "Unfinished Sympathy - 2012 Mix/Master",
+"artist": "Massive Attack, Shara Nelson",
+"year": 1991
+},
+{
+"id": "4ePP9So5xRzspjLFVVbj90",
+"title": "Two Princes",
+"artist": "Spin Doctors",
+"year": 1991
+},
+{
+"id": "3FteycP8CaXS1MhjcXekVT",
+"title": "Stop",
+"artist": "Spice Girls",
+"year": 1997
+},
+{
+"id": "3boi65u59Ex9jbhLXcXwre",
+"title": "Children",
+"artist": "Robert Miles",
+"year": 2013
+},
+{
+"id": "5GHY1DFWKz3Prg2V0Iodqo",
+"title": "Nothing Compares 2 U",
+"artist": "Sinéad O'Connor",
+"year": 1990
+},
+{
+"id": "6sxptembJVty4sNtcPMAVz",
+"title": "Man! I Feel Like A Woman!",
+"artist": "Shania Twain",
+"year": 1997
+},
+{
+"id": "0OTO8ZF2YqFQVw9hnZylTd",
+"title": "What Is Love - 7\" Mix",
+"artist": "Haddaway",
+"year": 1993
+},
+{
+"id": "31AOj9sFz2gM0O3hMARRBx",
+"title": "Losing My Religion",
+"artist": "R.E.M.",
+"year": 1991
+},
+{
+"id": "75CgD6l7K4qMzZrn4CbZqz",
+"title": "Stars",
+"artist": "Simply Red",
+"year": 1991
+},
+{
+"id": "22WJbbti5hZkY7J8jwVX9o",
+"title": "As",
+"artist": "George Michael, Mary J. Blige",
+"year": 1998
+},
+{
+"id": "1XFyebjye69ZVGR2WOze2U",
+"title": "Would I Lie To You? - Album Edit",
+"artist": "Charles & Eddie",
+"year": 1992
+},
+{
+"id": "5mFQCdbvuzVATC7tP7XsPp",
+"title": "Rhythm Is a Dancer - 7\" Edit",
+"artist": "SNAP!",
+"year": 1992
+},
+{
+"id": "1v2zyAJrChw5JnfafSkwkJ",
+"title": "Shiny Happy People",
+"artist": "R.E.M.",
+"year": 1991
+},
+{
+"id": "5kK1Iru9ogP3Iy1zsANU1n",
+"title": "The Power of Love",
+"artist": "Céline Dion",
+"year": 1993
+},
+{
+"id": "6e40mgJiCid5HRAGrbpGA6",
+"title": "I Want It That Way",
+"artist": "Backstreet Boys",
+"year": 2001
+},
+{
+"id": "1lYaLFnhZBKTfBoPqdYXq5",
+"title": "My Love Is Your Love (feat. Dyme)",
+"artist": "Whitney Houston, Dyme",
+"year": 2006
+},
+{
+"id": "0smyCrJiibi2uwCiq5R1vj",
+"title": "Save Tonight",
+"artist": "Eagle-Eye Cherry",
+"year": 1998
+},
+{
+"id": "7woW97CfcWaKtuC6W5BP2K",
+"title": "Heal the World",
+"artist": "Michael Jackson",
+"year": 1991
+},
+{
+"id": "6h6Ccbgvhibl2XQ0SQNR70",
+"title": "Say What You Want",
+"artist": "Texas",
+"year": 1997
+},
+{
+"id": "15tHagkk8z306XkyOHqiip",
+"title": "I'll Be There for You - Theme From \"Friends\"",
+"artist": "The Rembrandts",
+"year": 1995
+},
+{
+"id": "2bbeNsFmjZqdoDhjLsKNWe",
+"title": "Bailamos",
+"artist": "Enrique Iglesias",
+"year": 1999
+},
+{
+"id": "0HKD13PLq2WicViBBhSrOl",
+"title": "Out Of Reach",
+"artist": "GABRIELLE",
+"year": 2001
+},
+{
+"id": "6tXnRSvuNgOq4QcxpIN54r",
+"title": "Weather With You",
+"artist": "Crowded House",
+"year": 1991
+},
+{
+"id": "6mYSphiU3Qg07g37bZlE4c",
+"title": "Pour que tu m'aimes encore",
+"artist": "Céline Dion",
+"year": 1995
+},
+{
+"id": "4ih3dyFZoeTdaeJW9mPbOI",
+"title": "Mr. Vain - Original Radio Edit",
+"artist": "Culture Beat",
+"year": 1993
+},
+{
+"id": "6ZzswYn9vqjB1CPdl31Umm",
+"title": "Narcotic - Radio Edit - Remastered 2026",
+"artist": "Liquido",
+"year": 2026
+},
+{
+"id": "1nRwyxNsqCLeA17qR8Nfxx",
+"title": "Quit Playing Games (With My Heart)",
+"artist": "Backstreet Boys",
+"year": 1996
+},
+{
+"id": "2epbL7s3RFV81K5UhTgZje",
+"title": "Lemon Tree",
+"artist": "Fools Garden",
+"year": 1995
+},
+{
+"id": "1uzWOoJdADfstQuFtQFTUn",
+"title": "Breakfast At Tiffany's",
+"artist": "Deep Blue Something",
+"year": 1995
+},
+{
+"id": "4ziqqoW1o3P5EhNqK6CPb1",
+"title": "Something Happened on the Way to Heaven - 2016 Remaster",
+"artist": "Phil Collins",
+"year": 1989
+},
+{
+"id": "5LGqFIVBf3ZUeFBpc87CFS",
+"title": "Life",
+"artist": "Des'ree",
+"year": 1998
+},
+{
+"id": "7zB3ZhA5v33pA4rCdKKGqq",
+"title": "High",
+"artist": "Lighthouse Family",
+"year": 1997
+},
+{
+"id": "1kgdslQYmeTR4thk9whoRw",
+"title": "Tears in Heaven",
+"artist": "Eric Clapton",
+"year": 1992
+},
+{
+"id": "1DIXPcTDzTj8ZMHt3PDt8p",
+"title": "Gangsta's Paradise",
+"artist": "Coolio, L.V.",
+"year": 1995
+},
+{
+"id": "1kn8Jj0i9IwyO3yDgDyUSR",
+"title": "Somebody to Love",
+"artist": "George Michael, Queen",
+"year": 1998
+},
+{
+"id": "4tvOVmc2jorV20Z2hFDtDg",
+"title": "Get Ready",
+"artist": "2 Unlimited",
+"year": 1992
+},
+{
+"id": "0DJnqFhVWoTDs58JPem5Zh",
+"title": "Something Got Me Started - 2008 Remaster",
+"artist": "Simply Red",
+"year": 1991
+},
+{
+"id": "7p9dd71JR2ucoAuO1Sy0VZ",
+"title": "When You're Gone",
+"artist": "Bryan Adams, Melanie C",
+"year": 1998
+},
+{
+"id": "3TW48DvQ7ChwY1Yy1tkMaP",
+"title": "Runaway Train (2022 Remaster)",
+"artist": "Soul Asylum",
+"year": 1992
+},
+{
+"id": "0KPWi8mDRagwxnwaA0di8a",
+"title": "Hedonism (Just Because You Feel Good)",
+"artist": "Skunk Anansie",
+"year": 1996
+},
+{
+"id": "7voHUmPNDuYZ1SW1mwRu26",
+"title": "No Limit",
+"artist": "2 Unlimited",
+"year": 1993
+},
+{
+"id": "1zng9uqqXoPkmU05nsAlsw",
+"title": "Bed Of Roses",
+"artist": "Bon Jovi",
+"year": 1992
+},
+{
+"id": "50JK22El2PTIzZBU2liLDI",
+"title": "Mysterious Ways",
+"artist": "U2",
+"year": 1991
+},
+{
+"id": "0SLtqCrXBRrnkxSOMA3X4W",
+"title": "Let Me Entertain You",
+"artist": "Robbie Williams",
+"year": 1997
+},
+{
+"id": "1YnVYHXoak0syv4xBRHQRb",
+"title": "Kingston Town",
+"artist": "UB40",
+"year": 1989
+},
+{
+"id": "0YN4BbP8czMk6QiL62qnWT",
+"title": "Jesus He Knows Me - 2007 Remaster",
+"artist": "Genesis",
+"year": 1991
+},
+{
+"id": "3IuSgREoO5y88HdIcE2Xee",
+"title": "I'd Do Anything For Love (But I Won't Do That) - Single Edit",
+"artist": "Meat Loaf",
+"year": 1993
+},
+{
+"id": "50PeqUz1BjMw9ayNTk5O4d",
+"title": "I've Been Thinking About You",
+"artist": "Londonbeat",
+"year": 1995
+},
+{
+"id": "2ZxPLEwZ5F6DdEVh08dqrU",
+"title": "Touch Me There",
+"artist": "Total Touch",
+"year": 1996
+},
+{
+"id": "4uvX0lkoA842kD7HQQ2kzA",
+"title": "Ain't That Just the Way",
+"artist": "Lutricia McNeal",
+"year": 1997
+},
+{
+"id": "6BUqtfhP3jZOzM9sPHCnfK",
+"title": "Have You Ever Been Mellow - Flamman & Abraxas Radio Mix",
+"artist": "Party Animals, Flamman, Abraxas",
+"year": 1995
+},
+{
+"id": "4Fqm5rqB0WMx0hPOwgRjFr",
+"title": "Dreams (Will Come Alive)",
+"artist": "2 Brothers On The 4th Floor",
+"year": 1994
+},
+{
+"id": "5eEP8P8pKBOm15zJAwl7H9",
+"title": "I'll Be There",
+"artist": "Mariah Carey, Cheree Price, Kelly Price, Henry Casper, Peggy Harley, Liz Stewart, Melonie Daniels, Trey Lorenz, Spencer Washington",
+"year": 1998
+},
+{
+"id": "2AlVWg58iy4Cx6KqD0XYu2",
+"title": "Picture Of You",
+"artist": "Boyzone",
+"year": 1996
+},
+{
+"id": "3Mmt6Xk0H6VR92PEp6x3hP",
+"title": "To Be With You",
+"artist": "Mr. Big",
+"year": 1991
+},
+{
+"id": "4TOGkYS141L15SkVosAp7Z",
+"title": "It's My Life",
+"artist": "Dr. Alban",
+"year": 1992
+},
+{
+"id": "63RAhyfI3l2612x8q53BOh",
+"title": "Cose della vita (Can't Stop Thinking of You) (feat. Tina Turner)",
+"artist": "Eros Ramazzotti, Tina Turner",
+"year": 1997
+},
+{
+"id": "6lbme14HiDWYmGiw1I2Dv6",
+"title": "You",
+"artist": "Ten Sharp",
+"year": 1991
+},
+{
+"id": "72qwRwnHNGCnn8sFlVOwr4",
+"title": "All 'Bout the Money",
+"artist": "Meja",
+"year": 1997
+},
+{
+"id": "0coFccPox52uxHy3cdLhBr",
+"title": "When the Heartache Is Over",
+"artist": "Tina Turner",
+"year": 1999
+},
+{
+"id": "6trzHhvr6xqYJkNnbWwXz2",
+"title": "We're Going To Ibiza!",
+"artist": "Vengaboys",
+"year": 1999
+},
+{
+"id": "4UutvpXhqzToPI8oNc4C2F",
+"title": "Più bella cosa",
+"artist": "Eros Ramazzotti",
+"year": 2014
+},
+{
+"id": "6kVyOOkIYOmOtPQrTLAawt",
+"title": "Show Me Heaven - Acoustic Demo Version",
+"artist": "Maria McKee",
+"year": 1993
+},
+{
+"id": "1Q0p30HuN1ADMX2CmPzIvO",
+"title": "Nobody's Wife",
+"artist": "Anouk",
+"year": 1997
+},
+{
+"id": "7ByhqIL2dqk4W0jPTkWc9A",
+"title": "Fell In Love With An Alien",
+"artist": "The Kelly Family",
+"year": 1996
+},
+{
+"id": "5I4xjdu4DeKUNMiufzQLoA",
+"title": "Big Big World",
+"artist": "Emilia",
+"year": 1998
+},
+{
+"id": "0tFg9xLxPCZWwV01Dd7Orr",
+"title": "Luv U More - K&A's Radio Blast",
+"artist": "Paul Elstak, K&A",
+"year": 1995
+},
+{
+"id": "5JyIcktAtMpANKqCtEaX6y",
+"title": "Somebody Else's Lover",
+"artist": "Total Touch",
+"year": 1996
+},
+{
+"id": "1KKAzCSZ7tS4KWDqG6uxVA",
+"title": "Let There Be Love - 2002 Digital Remaster",
+"artist": "Simple Minds",
+"year": 1991
+},
+{
+"id": "1a2GeLs7aMPvwJOjcVK0Vl",
+"title": "Het Regent Zonnestralen",
+"artist": "Acda en de Munnik",
+"year": 2005
+},
+{
+"id": "6L931X4LbkLbvOpJp04YbE",
+"title": "Rainbow in the Sky",
+"artist": "Paul Elstak",
+"year": 1995
+},
+{
+"id": "5SmgLRXmz9IJZ5fRATuY40",
+"title": "Wonderfull Days - Radio Edit",
+"artist": "Charly Lownoise & Mental Theo",
+"year": 1994
+},
+{
+"id": "3GCpEbJzknVdpvx9WI03x3",
+"title": "Mysterious Girl - Radio Edit",
+"artist": "Peter Andre",
+"year": 2004
+},
+{
+"id": "7yVyTfEMnR4p1LcAbo2uiF",
+"title": "Aan De Kust",
+"artist": "BLØF",
+"year": 1995
+},
+{
+"id": "5aCfMes0zvu4RIDzSCCS1R",
+"title": "Liefdesliedjes",
+"artist": "De Jazzpolitie",
+"year": 2015
+},
+{
+"id": "3FD3gEw8o1Kb5OPBZr8rhy",
+"title": "R U Kiddin' Me",
+"artist": "Anouk",
+"year": 1999
+},
+{
+"id": "3Skwc4sh1QHUGcWrFBFWSF",
+"title": "Joyride - Single Version",
+"artist": "Roxette",
+"year": 2016
+},
+{
+"id": "3xOiF0xnt47PgOwprICudF",
+"title": "Stil In Mij",
+"artist": "Van Dik Hout",
+"year": 1995
+},
+{
+"id": "1buASziRLNHXcTVYFWZ8EK",
+"title": "Harder Dan Ik Hebben Kan",
+"artist": "BLØF",
+"year": 1999
+},
+{
+"id": "7wLpsCta2ccRKtQAmN0udG",
+"title": "No Matter What",
+"artist": "Boyzone",
+"year": 1998
+},
+{
+"id": "2JX56tMAMHZizpMYvzbeXH",
+"title": "Sex on the Beach - Ibiza Mix",
+"artist": "T-Spoon",
+"year": 1997
+},
+{
+"id": "3jS7bB0oXVOwGFZn3aE5NV",
+"title": "You Oughta Know - 2015 Remaster",
+"artist": "Alanis Morissette",
+"year": 1995
+},
+{
+"id": "23mw1JAehnC31F25nZcvjM",
+"title": "F*cking Vet!!!",
+"artist": "Britt",
+"year": 2011
+},
+{
+"id": "0CaclEriJD3Um6eQF2U7El",
+"title": "Wat Ik Wil",
+"artist": "K3",
+"year": 1999
+},
+{
+"id": "25brT5xsqdKuoZqvz3Ubrn",
+"title": "Oya Lélé",
+"artist": "K3",
+"year": 2003
+},
+{
+"id": "37Qz85BgJQ0L5QfXNp2AT9",
+"title": "Trouwen",
+"artist": "K3",
+"year": 2006
+},
+{
+"id": "4EXyJLBfnCQp9HEi8qcZH9",
+"title": "Tele-Romeo",
+"artist": "K3",
+"year": 2001
+},
+{
+"id": "0jaxbNYpUhZt5ZmQbWMCn8",
+"title": "Verliefd",
+"artist": "K3",
+"year": 2002
+},
+{
+"id": "3rLLDjCJ9JllYvwUKfd3vW",
+"title": "Run Away With Me",
+"artist": "Carly Rae Jepsen",
+"year": 2025
+},
+{
+"id": "1Ki2y0BRL1TbKeUujtGSeP",
+"title": "Met Romana op de scooter",
+"artist": "Zanger Rinus",
+"year": 2011
+},
+{
+"id": "4QlzkaRHtU8gAdwqjWmO8n",
+"title": "Friday I'm In Love",
+"artist": "The Cure",
+"year": 1992
+},
+{
+"id": "2mdEsXPu8ZmkHRRtAdC09e",
+"title": "Cinnamon Girl",
+"artist": "Lana Del Rey",
+"year": 2019
+},
+{
+"id": "1Ist6PR2BZR3n2z2Y5R6S1",
+"title": "Summertime Sadness",
+"artist": "Lana Del Rey",
+"year": 2012
+},
+{
+"id": "3WD91HQDBIavSapet3ZpjG",
+"title": "Video Games",
+"artist": "Lana Del Rey",
+"year": 2012
+}
+]
+}

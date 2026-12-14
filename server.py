@@ -104,8 +104,8 @@ def http_get(url, timeout=15, tries=6):
         time.sleep(wait + random.random())
 
 
-def embed_entity(kind, sid):
-    html = http_get("https://open.spotify.com/embed/%s/%s" % (kind, sid))
+def embed_entity(kind, sid, tries=6):
+    html = http_get("https://open.spotify.com/embed/%s/%s" % (kind, sid), tries=tries)
     m = re.search(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', html, re.S)
     if not m:
         raise ValueError("Spotify-pagina kon niet gelezen worden")
@@ -144,7 +144,8 @@ def fetch_track(tid):
 
 
 def _fetch_track(tid):
-    e, html = embed_entity("track", tid)
+    # weinig herkansingen: bij een Spotify-blokkade (429) snel door naar iTunes/Deezer i.p.v. minuten wachten
+    e, html = embed_entity("track", tid, tries=2)
     iso = ((e.get("releaseDate") or {}).get("isoString") or "")
     year = int(iso[:4]) if iso[:4].isdigit() else None
     cover = None
@@ -328,7 +329,7 @@ def itunes_track(title, artist):
 
 MAX_TRACKS = 1000
 FAVORITES = [("bad times", "imael")]   # (titel, artiest) in kleine letters: komt elk spel in de eerste rondes
-IMPORT_WORKERS = int(os.environ.get("IMPORT_WORKERS", "8"))   # tegelijk ophalen; bij veel 429-fouten lager zetten
+IMPORT_WORKERS = int(os.environ.get("IMPORT_WORKERS", "4"))   # tegelijk ophalen; bij veel 429-fouten lager zetten
 
 
 def clean_saved_track(it):
@@ -710,6 +711,27 @@ class Room:
                 self.imports = {"busy": False, "done": 0, "total": 0, "error": "",
                                 "message": "%d nummers uit \"%s\" geladen (totaal %d)." % (added, str(a.get("name") or "opgeslagen playlist")[:40], len(self.tracks))}
                 return
+            if t == "load_standard":
+                # de vaste Lotster-playlist (standard.json naast server.py): direct erin, fragmenten op de achtergrond
+                if self.imports["busy"]:
+                    raise GameError("Er loopt al een import")
+                known = {x["id"] for x in self.tracks if x.get("id")}
+                known_names = {(_n(x["title"]), _n(x["artist"])) for x in self.tracks}
+                new = []
+                for it in load_standard_tracks():
+                    if len(self.tracks) >= MAX_TRACKS:
+                        break
+                    key = (_n(it["title"]), _n(it["artist"]))
+                    if it["id"] in known or key in known_names:
+                        continue
+                    tr = dict(it, preview=None, cover=None)
+                    self.tracks.append(tr); new.append(tr)
+                    known.add(it["id"]); known_names.add(key)
+                self.imports = {"busy": bool(new), "done": 0, "total": len(new), "error": "",
+                                "message": "Fragmenten ophalen voor de standaard playlist…" if new else "De standaard playlist staat er al in."}
+                if new:
+                    threading.Thread(target=run_fill_standard, args=(self, new), daemon=True).start()
+                return
             if t == "clear_tracks":
                 self.tracks = []
                 return
@@ -1015,6 +1037,52 @@ def run_import(room, url, csv_text):
         with room.lock:
             room.imports.update(busy=False, message="", error="Importeren mislukt: %s" % e)
             room.changed()
+
+
+_standard = None
+
+
+def load_standard_tracks():
+    global _standard
+    if _standard is None:
+        try:
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "standard.json"), encoding="utf-8") as f:
+                _standard = [t for t in json.load(f).get("tracks", []) if t.get("id") and t.get("title") and t.get("year")]
+        except Exception:
+            _standard = []
+    return [dict(t) for t in _standard]
+
+
+def run_fill_standard(room, tracks):
+    """Haalt fragment + hoes op voor de standaard playlist. Het jaartal uit de lijst blijft staan."""
+    def fill(tr):
+        # eerst Deezer/iTunes (snel, geen blokkade); alleen als die niets hebben Spotify proberen
+        prev = find_alt_preview(tr["title"], tr["artist"])
+        if prev and not prev.startswith("yt:"):
+            return prev, None
+        try:
+            full = fetch_track(tr["id"])
+            return full.get("preview") or prev, full.get("cover")
+        except Exception:
+            return prev, None
+    found = 0
+    with ThreadPoolExecutor(max_workers=IMPORT_WORKERS) as pool:
+        futs = {pool.submit(fill, tr): tr for tr in tracks}
+        for fut in as_completed(futs):
+            tr = futs[fut]
+            try:
+                prev, cover = fut.result()
+            except Exception:
+                prev, cover = None, None
+            with room.lock:
+                tr["preview"], tr["cover"] = prev, cover
+                found += bool(prev)
+                room.imports["done"] += 1
+                if room.imports["done"] % 5 == 0 or room.imports["done"] == len(tracks):
+                    room.changed()
+    with room.lock:
+        room.imports.update(busy=False, message="Standaard playlist geladen: %d nummers, %d met fragment (totaal %d)." % (len(tracks), found, len(room.tracks)))
+        room.changed()
 
 
 def run_fill_previews(room, missing):
